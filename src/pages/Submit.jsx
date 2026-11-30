@@ -34,6 +34,16 @@ const KINDS = [
 // fields in the form are filled (`done` reads the form's current values); rows without
 // `done` have no field in the form and stay open.
 const hasLinks = (v) => Boolean(v.website || v.instagram)
+const isEmail = (s) => /^\S+@\S+\.\S+$/.test(s ?? '')
+// A correction asks for a change once any field beyond the match (name, region, email)
+// is filled, list rows included.
+const filledRow = (row) => Object.entries(row).some(([k, x]) => k !== '_key' && (typeof x === 'string' ? x.trim() : x))
+const hasCorrections = (v) =>
+  Boolean(
+    v.address || v.website || v.instagram || v.description || v.founded_year || v.specialties || v.logo || v.cover,
+  ) ||
+  v.categories?.length > 0 ||
+  [v.approaches, v.people, v.projects, v.photos].some((rows) => rows?.some(filledRow))
 const CHECKLISTS = {
   new: [
     { id: 'name', label: 'Nama resmi studio', done: (v) => Boolean(v.name) },
@@ -42,12 +52,13 @@ const CHECKLISTS = {
     { id: 'categories', label: 'Satu kategori utama, maksimal dua tambahan', done: (v) => v.categories?.length > 0 },
     { id: 'images', label: 'Unggah logo dan header', note: '(opsional)', done: (v) => Boolean(v.logo && v.cover) },
   ],
-  // Corrections use the registration form: the studio's name plus the corrected data.
+  // Corrections use the registration form with only the match fields required
+  // (RegisterForm `correction`): those three, then whatever is to be corrected.
   correction: [
-    { id: 'studio', label: 'Nama studio yang ingin dikoreksi', done: (v) => Boolean(v.name) },
-    { id: 'address', label: 'Alamat jalan dan wilayah yang benar', done: (v) => Boolean(v.address && v.area) },
-    { id: 'links', label: 'Website atau Instagram', note: '(min salah satu)', done: hasLinks },
-    { id: 'categories', label: 'Kategori yang sesuai karya studio', done: (v) => v.categories?.length > 0 },
+    { id: 'studio', label: 'Nama resmi studio', note: '(sesuai direktori)', done: (v) => Boolean(v.name) },
+    { id: 'area', label: 'Wilayah studio', done: (v) => Boolean(v.area) },
+    { id: 'email', label: 'Email untuk kabar hasil koreksi', done: (v) => isEmail(v.email) },
+    { id: 'changes', label: 'Data yang ingin dikoreksi', note: '(opsional, isi yang perlu saja)', done: hasCorrections },
   ],
   removal: [
     { id: 'studio', label: 'Nama studio yang ingin dihapus', done: (v) => Boolean(v.name) },
@@ -61,7 +72,7 @@ const COPY = {
   },
   correction: {
     title: 'Ajukan koreksi data',
-    lede: 'Isi data studio yang benar. Permintaan koreksi ditangani dalam 7 hari.',
+    lede: 'Isi hanya kolom data yang ingin kamu koreksi. Permintaan koreksi diproses dalam 7 hari.',
   },
   removal: {
     title: 'Ajukan penghapusan listing',
@@ -149,7 +160,8 @@ export default function Submit() {
       </header>
 
       <div className="about__inner">
-        <motion.div className="submit__form" {...inView} variants={rise}>
+        {/* Taller than five screens, so it rises as soon as any of it shows, not at 20%. */}
+        <motion.div className="submit__form" {...inView} viewport={{ once: true, amount: 'some' }} variants={rise}>
           <SubmissionLayout kinds={KINDS} kind={kind} onKindChange={setKind} checklist={checklist} title={title}>
             {copy.lede && <p className="page__lede">{copy.lede}</p>}
             {status === 'sent' ? (
@@ -173,7 +185,13 @@ export default function Submit() {
                     studioName={studio?.name}
                   />
                 ) : (
-                  <RegisterForm key={kind} onSubmit={handleSubmit} onValuesChange={setValues} submitting={status === 'sending'} />
+                  <RegisterForm
+                    key={kind}
+                    correction={kind === 'correction'}
+                    onSubmit={handleSubmit}
+                    onValuesChange={setValues}
+                    submitting={status === 'sending'}
+                  />
                 )}
                 <AnimatePresence>
                   {status === 'error' && (

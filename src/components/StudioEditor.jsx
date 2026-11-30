@@ -5,8 +5,8 @@ import RegionSelect from './RegionSelect'
 import { TagCategory } from './Tags'
 import { TextArea, TextField } from './Fields'
 import { ArrowUpRight, EnvelopeSimple, InstagramLogo, WhatsappLogo } from './icons'
-import { categories } from '../lib/catalog'
-import { clearFixedErrors } from '../lib/forms'
+import { categories, photoTags } from '../lib/catalog'
+import { clearFixedErrors, lines, prefixed } from '../lib/forms'
 
 const MAX_CATEGORIES = 3
 const DESCRIPTION_MAX = 300
@@ -32,23 +32,19 @@ const PROJECT_FIELDS = [
   { key: 'image', label: 'URL gambar', placeholder: 'https://...' },
 ]
 
-/** One entry per non-empty line. */
-const lines = (s) =>
-  s
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
+const APPROACH_FIELDS = [
+  { key: 'title', label: 'Judul*', wide: true },
+  { key: 'body', label: 'Isi', type: 'textarea', wide: true },
+]
+
+const PHOTO_FIELDS = [
+  { key: 'src', label: 'URL foto*', placeholder: 'https://...' },
+  { key: 'tag', label: 'Jenis foto', type: 'select', options: photoTags },
+  { key: 'alt', label: 'Keterangan' },
+]
 
 /** Drops empty optional keys so the stored JSON stays small. */
 const compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== false && v != null))
-
-/** Errors for one list ("people.0.name") keyed as ListEditor expects ("0.name"). */
-const prefixed = (errors, list) =>
-  Object.fromEntries(
-    Object.entries(errors)
-      .filter(([k]) => k.startsWith(`${list}.`))
-      .map(([k, v]) => [k.slice(list.length + 1), v]),
-  )
 
 const slugify = (s = '') =>
   s
@@ -76,9 +72,10 @@ const parseCoords = (s) => {
 }
 
 // Rows left completely empty are dropped instead of flagged.
-const filledPeople = (people) => people.filter((p) => p.internship || [p.name, p.role, p.photo].some((x) => x.trim()))
-const filledProjects = (projects) =>
-  projects.filter((p) => p.category || [p.title, p.year, p.description, p.url, p.image].some((x) => x.trim()))
+const isPersonFilled = (p) => p.internship || [p.name, p.role, p.photo].some((x) => x.trim())
+const isProjectFilled = (p) => p.category || [p.title, p.year, p.description, p.url, p.image].some((x) => x.trim())
+const isPhotoFilled = (p) => p.tag || [p.src, p.alt].some((x) => x.trim())
+const isApproachFilled = (a) => [a.title, a.body].some((x) => x.trim())
 
 function validate(v, { isNew, takenSlugs }) {
   const errors = {}
@@ -100,12 +97,20 @@ function validate(v, { isNew, takenSlugs }) {
   if (v.contact_email.trim() && !/^\S+@\S+\.\S+$/.test(v.contact_email.trim())) {
     errors.contact_email = 'Masukkan email yang valid.'
   }
-  filledPeople(v.people).forEach((p, i) => {
-    if (!p.name.trim()) errors[`people.${i}.name`] = 'Nama wajib diisi (atau hapus baris ini).'
+  // Errors are keyed by the row's place in the editor, empty rows included.
+  v.people.forEach((p, i) => {
+    if (isPersonFilled(p) && !p.name.trim()) errors[`people.${i}.name`] = 'Nama wajib diisi (atau hapus baris ini).'
   })
-  filledProjects(v.projects).forEach((p, i) => {
+  v.projects.forEach((p, i) => {
+    if (!isProjectFilled(p)) return
     if (!p.title.trim()) errors[`projects.${i}.title`] = 'Judul wajib diisi (atau hapus baris ini).'
     if (p.year.trim() && !/^\d{4}$/.test(p.year.trim())) errors[`projects.${i}.year`] = 'Tulis tahun empat angka.'
+  })
+  v.approaches.forEach((a, i) => {
+    if (isApproachFilled(a) && !a.title.trim()) errors[`approaches.${i}.title`] = 'Judul wajib diisi (atau hapus baris ini).'
+  })
+  v.photos.forEach((p, i) => {
+    if (isPhotoFilled(p) && !p.src.trim()) errors[`photos.${i}.src`] = 'URL foto wajib diisi (atau hapus baris ini).'
   })
   return errors
 }
@@ -141,6 +146,7 @@ export default function StudioEditor({
     founded_year: initial.founded_year ? String(initial.founded_year) : '',
     studio_type: initial.studio_type ?? '',
     specialties: (initial.specialties ?? []).join(', '),
+    approaches: (initial.approaches ?? []).map((a) => ({ title: '', body: '', ...a })),
     approach: initial.approach ?? '',
     process: (initial.process ?? []).join('\n'),
     people: (initial.people ?? []).map((p) => ({ name: '', role: '', photo: '', internship: false, ...p })),
@@ -153,6 +159,7 @@ export default function StudioEditor({
       ...p,
       year: p.year ? String(p.year) : '',
     })),
+    photos: (initial.photos ?? []).map((p) => ({ src: '', tag: '', alt: '', ...p })),
     contact_email: initial.contact_email ?? '',
     contact_phone: initial.contact_phone ?? '',
     contact_whatsapp: initial.contact_whatsapp ?? '',
@@ -186,8 +193,10 @@ export default function StudioEditor({
     const v = { ...values, name: values.name.trim(), description: values.description.trim(), address: values.address.trim() }
     const next = validate(v, { isNew, takenSlugs })
     const founded = v.founded_year.trim()
-    const people = filledPeople(v.people)
-    const projects = filledProjects(v.projects)
+    const people = v.people.filter(isPersonFilled)
+    const projects = v.projects.filter(isProjectFilled)
+    const photos = v.photos.filter(isPhotoFilled)
+    const approaches = v.approaches.filter(isApproachFilled)
     setErrors(next)
     if (Object.keys(next).length) {
       e.currentTarget.querySelector('[aria-invalid="true"]')?.focus()
@@ -213,6 +222,7 @@ export default function StudioEditor({
           .split(',')
           .map((x) => x.trim())
           .filter(Boolean),
+        approaches: approaches.map((a) => compact({ title: a.title.trim(), body: a.body.trim() })),
         approach: v.approach.trim(),
         process: lines(v.process),
         people: people.map((p) =>
@@ -228,6 +238,7 @@ export default function StudioEditor({
             image: normalizeUrl(p.image.trim()),
           }),
         ),
+        photos: photos.map((p) => compact({ src: normalizeUrl(p.src.trim()), tag: p.tag, alt: p.alt.trim() })),
         contact_email: v.contact_email.trim(),
         contact_phone: v.contact_phone.trim(),
         contact_whatsapp: v.contact_whatsapp.trim(),
@@ -390,11 +401,20 @@ export default function StudioEditor({
           placeholder={'Riset bersama klien\nEksplorasi sketsa'}
           hint="Satu langkah per baris. Tampil sebagai kotak Langkah 1, 2, ..."
         />
+        <ListEditor
+          legend="Pendekatan & Proses"
+          itemLabel="Pendekatan"
+          addLabel="Tambah pendekatan"
+          fields={APPROACH_FIELDS}
+          items={values.approaches}
+          onChange={set('approaches')}
+          errors={prefixed(errors, 'approaches')}
+        />
         <TextArea
-          label="Pendekatan"
+          label="Catatan pendekatan"
           value={values.approach}
           onChange={set('approach')}
-          hint="Catatan di bawah langkah proses."
+          hint="Catatan singkat di bawah langkah proses dan pendekatan."
         />
         <ListEditor
           legend="Portofolio"
@@ -404,6 +424,15 @@ export default function StudioEditor({
           items={values.projects}
           onChange={set('projects')}
           errors={prefixed(errors, 'projects')}
+        />
+        <ListEditor
+          legend="Dokumentasi"
+          itemLabel="Foto"
+          addLabel="Tambah foto"
+          fields={PHOTO_FIELDS}
+          items={values.photos}
+          onChange={set('photos')}
+          errors={prefixed(errors, 'photos')}
         />
       </fieldset>
 

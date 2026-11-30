@@ -33,6 +33,7 @@ export function rowToStudio(row) {
     logo: row.logo_url ?? null,
     cover: row.cover_url ?? null,
     people: row.people ?? [],
+    approaches: row.approaches ?? [],
     approach: row.approach ?? '',
     process: row.process ?? [],
     projects: row.projects ?? [],
@@ -40,6 +41,11 @@ export function rowToStudio(row) {
     status: row.status,
     source: row.source ?? '',
     lastVerified: row.last_verified ?? '',
+    // Counts for the profile's "Analisis" boxes and the map list's rate tags; there are
+    // no such columns yet, so the profile shows a dash and the list leaves them out.
+    views: row.view_count ?? null,
+    likes: row.like_count ?? null,
+    dislikes: row.dislike_count ?? null,
   }
 }
 

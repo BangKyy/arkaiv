@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useParams } from 'react-router'
 import { useDirectory } from '../state/directory'
@@ -6,21 +6,34 @@ import Button from '../components/Button'
 import CardPager from '../components/CardPager'
 import PhotoCard from '../components/PhotoCard'
 import SectionHeading from '../components/SectionHeading'
-import { StepBox } from '../components/LabeledBox'
+import { StatBox, StepBox } from '../components/LabeledBox'
+import SectionWaypoint from '../components/SectionWaypoint'
 import { ArchiveBadge, CategoryBadge, CodeBadge } from '../components/RegionalBadge'
 import StudioContact from '../components/StudioContact'
 import { Tag, TagCategory } from '../components/Tags'
-import { ArrowUpRight, Check, Copy } from '../components/icons'
+import {
+  ArrowUpRight,
+  CaretDown,
+  ChartLineUp,
+  Check,
+  Copy,
+  FolderOpen,
+  Heart,
+  Medal,
+  SealCheck,
+} from '../components/icons'
 import { categoryName, getArea, googleMapsUrl, instagramUrl } from '../lib/catalog'
 import { formatDate, useMediaQuery, usePageMeta } from '../lib/hooks'
 import { track } from '../lib/analytics'
 import { useIntro } from '../lib/intro'
 import { inView, riseGroup } from '../lib/motion'
 import NotFound from './NotFound'
-import placeholder from '../assets/profile-placeholder.png'
+// Figma "Maskot Arkaiv": stands in for a missing cover or logo.
+import placeholder from '../assets/maskot-arkaiv.png'
 import t from '../i18n/id'
 
 const PHONE_QUERY = '(max-width: 727px)'
+const COMPACT_QUERY = '(max-width: 1099px)'
 // Photo tags from the deck, in the order of the portfolio filter.
 const PHOTO_TAGS = ['People', 'Environment', 'Activity', 'Process', 'Work']
 
@@ -55,7 +68,7 @@ function buildSections(s, portfolio) {
     about: true,
     people: s.people?.length > 0,
     specialty: s.categories.length > 0,
-    approach: s.process?.length > 0 || Boolean(s.approach),
+    approach: s.process?.length > 0 || s.approaches?.length > 0 || Boolean(s.approach),
     projects: portfolio.length > 0,
     contact: true,
   }
@@ -88,10 +101,12 @@ export default function StudioProfile() {
     <article className="studio-page" aria-labelledby="profile-name">
       {/* Keyed so the intro replays, and its split text never meets a re-render. */}
       <Hero key={studio.slug} studio={studio} />
+      <Stats studio={studio} portfolio={portfolio} />
       <div className="studio-page__sections">
+        <Waypoint sections={sections} />
         {sections.map((id, i) => (
           <section key={id} className="studio-page__inner studio-page__section" aria-labelledby={`sec-${id}`}>
-            <SectionHeading eyebrow={t.profile.sectionEyebrow(i + 1)} id={`sec-${id}`}>
+            <SectionHeading eyebrow={t.profile.sectionEyebrow(i + 1)} id={`sec-${id}`} tabIndex={-1}>
               {t.profile.sections[id]}
             </SectionHeading>
             <motion.div className="studio-page__body" {...inView} variants={riseGroup}>
@@ -104,9 +119,15 @@ export default function StudioProfile() {
   )
 }
 
+/**
+ * Figma "Templates/Hero Section". On tablet and phone the contact links fold behind
+ * "Tampilkan Informasi Kontak"; on desktop they are always shown.
+ */
 function Hero({ studio }) {
   const heroRef = useRef(null)
   useIntro(heroRef)
+  const compact = useMediaQuery(COMPACT_QUERY)
+  const [contactOpen, setContactOpen] = useState(false)
   const outbound = (type) => () => track('outbound_click', { studio: studio.slug, type })
   const links = [
     studio.contact?.email && { type: 'email', label: t.profile.email, href: `mailto:${studio.contact.email}` },
@@ -122,23 +143,29 @@ function Hero({ studio }) {
         <div className="studio-page__inner">
           <div className="studio-hero__logo" data-intro="pop">
             <img src={studio.logo || placeholder} alt={studio.logo ? `Logo ${studio.name}` : ''} />
+            {/* Figma "Profiles", Category=Verified-ADGI: shown once ADGI has verified the entry. */}
+            {studio.lastVerified && (
+              <span className="studio-hero__medal" role="img" aria-label={t.profile.verifiedAdgi} title={t.profile.verifiedAdgi}>
+                <Medal weight="fill" aria-hidden="true" focusable="false" />
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       <div className="studio-page__inner studio-hero__body">
-        <div className="studio-hero__top" data-intro="rise">
-          <div className="studio-hero__badges">
-            <CodeBadge code={studio.code} area={studio.area} primaryCategory={studio.primaryCategory} />
-            <ArchiveBadge label={t.profile.archive} years={t.profile.archiveYears} />
-            <CategoryBadge ids={studio.categories} />
-          </div>
-          <CopyLinkButton slug={studio.slug} />
+        <div className="studio-hero__badges" data-intro="rise">
+          <CodeBadge code={studio.code} area={studio.area} primaryCategory={studio.primaryCategory} />
+          <ArchiveBadge label={t.profile.archive} years={t.profile.archiveYears} />
+          <CategoryBadge ids={studio.categories} />
         </div>
 
         <div className="studio-hero__text">
           {studio.lastVerified && (
-            <p className="studio-hero__verified" data-intro="rise">{t.profile.lastVerified(formatDate(studio.lastVerified))}</p>
+            <p className="studio-hero__verified" data-intro="rise">
+              <SealCheck weight="fill" size={24} aria-hidden="true" focusable="false" />
+              {t.profile.lastVerified(formatDate(studio.lastVerified))}
+            </p>
           )}
           <h1 id="profile-name" className="studio-hero__name" tabIndex={-1} data-intro="title">
             {studio.name}
@@ -148,30 +175,95 @@ function Hero({ studio }) {
           </p>
         </div>
 
-        <ul className="studio-hero__links">
-          {links.map((l) => (
-            <li key={l.type} data-intro="rise">
-              <Button
-                as="a"
-                href={l.href}
-                {...(l.type === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                variant="outlined"
-                size="xl"
-                icon={ArrowUpRight}
-                onClick={outbound(l.type)}
-              >
-                {l.label}
-                {l.type !== 'email' && <span className="visually-hidden"> {t.profile.newTab}</span>}
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <div className="studio-hero__actions">
+          {compact && (
+            <button
+              type="button"
+              className="studio-hero__toggle"
+              aria-expanded={contactOpen}
+              aria-controls="studio-hero-links"
+              onClick={() => setContactOpen((open) => !open)}
+              data-intro="rise"
+            >
+              {contactOpen ? t.profile.hideContact : t.profile.showContact}
+              <CaretDown size={18} aria-hidden="true" focusable="false" />
+            </button>
+          )}
+          <ul id="studio-hero-links" className="studio-hero__links" hidden={compact && !contactOpen}>
+            {links.map((l) => (
+              <li key={l.type} data-intro="rise">
+                <Button
+                  as="a"
+                  href={l.href}
+                  {...(l.type === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                  variant="outlined"
+                  size="xl"
+                  icon={ArrowUpRight}
+                  onClick={outbound(l.type)}
+                >
+                  {l.label}
+                  {l.type !== 'email' && <span className="visually-hidden"> {t.profile.newTab}</span>}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <CopyLinkButton slug={studio.slug} size={compact ? 'md' : 'xl'} />
+        </div>
       </div>
     </header>
   )
 }
 
-function CopyLinkButton({ slug }) {
+/** A count, or a dash while the archive does not record it yet. */
+function StatValue({ value }) {
+  if (Number.isFinite(value)) return value.toLocaleString('id-ID')
+  return (
+    <span title={t.profile.statUnknown}>
+      <span aria-hidden="true">–</span>
+      <span className="visually-hidden">{t.profile.statUnknown}</span>
+    </span>
+  )
+}
+
+/** Figma "Analisis" (desktop only, CSS): visits, portfolio size and likes. */
+function Stats({ studio, portfolio }) {
+  const stats = [
+    { label: t.profile.statViews, icon: ChartLineUp, weight: 'bold', value: studio.views, note: t.profile.statViewsNote },
+    { label: t.profile.statPortfolio, icon: FolderOpen, weight: 'fill', value: portfolio.length, note: t.profile.statPortfolioNote },
+    { label: t.profile.statLikes, icon: Heart, weight: 'fill', value: studio.likes, note: t.profile.statLikesNote },
+  ]
+  return (
+    <section className="studio-page__inner studio-page__stats" aria-labelledby="sec-stats">
+      <SectionHeading id="sec-stats">{t.profile.stats}</SectionHeading>
+      <motion.ul className="studio-page__boxes" {...inView} variants={riseGroup}>
+        {stats.map((s) => (
+          <li key={s.label}>
+            <StatBox label={s.label} icon={s.icon} weight={s.weight} value={<StatValue value={s.value} />}>
+              {s.note}
+            </StatBox>
+          </li>
+        ))}
+      </motion.ul>
+    </section>
+  )
+}
+
+/** The section waypoint, listing each section's number and name. */
+function Waypoint({ sections }) {
+  const key = sections.join()
+  const items = useMemo(
+    () =>
+      key.split(',').map((id, i) => ({
+        id: `sec-${id}`,
+        number: String(i + 1).padStart(2, '0'),
+        name: t.profile.sections[id],
+      })),
+    [key],
+  )
+  return <SectionWaypoint sections={items} label={t.profile.waypoint} className="studio-page__waypoint" />
+}
+
+function CopyLinkButton({ slug, size }) {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -191,7 +283,7 @@ function CopyLinkButton({ slug }) {
   }
 
   return (
-    <Button variant="outlined" size="xl" icon={copied ? Check : Copy} className="studio-hero__copy" onClick={copy}>
+    <Button variant="outlined" size={size} icon={copied ? Check : Copy} className="studio-hero__copy" onClick={copy} data-intro="rise">
       <span aria-live="polite">{copied ? t.profile.copied : t.profile.copyLink}</span>
     </Button>
   )
@@ -231,6 +323,19 @@ function SectionBody({ id, studio, portfolio }) {
                   <StepBox label={t.profile.step(i + 1)} watermark={String(i + 1)}>
                     {step}
                   </StepBox>
+                </li>
+              ))}
+            </ol>
+          )}
+          {studio.approaches?.length > 0 && (
+            <ol className="studio-page__approaches">
+              {studio.approaches.map((a, i) => (
+                <li key={`${a.title}-${i}`} className="studio-page__approach">
+                  <span className="studio-page__approach-number" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="studio-page__approach-title">{a.title}</h3>
+                  {a.body && <p className="studio-page__approach-body">{a.body}</p>}
                 </li>
               ))}
             </ol>

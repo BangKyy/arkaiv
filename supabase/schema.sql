@@ -45,8 +45,9 @@ create table if not exists public.studios (
   logo_url          text,
   cover_url         text,
   people            jsonb not null default '[]',   -- [{ "name", "role", "photo"?, "internship"? }]
+  approaches        jsonb not null default '[]',   -- [{ "title", "body"? }] (Pendekatan & Proses)
   approach          text,
-  process           jsonb not null default '[]',   -- ["step 1", "step 2", ...] (Pendekatan & Proses)
+  process          jsonb not null default '[]',   -- ["step 1", "step 2", ...] (Pendekatan & Proses)
   projects          jsonb not null default '[]',   -- [{ "title", "year", "category", "description"?, "url"?, "image"? }]
   photos            jsonb not null default '[]',   -- [{ "src", "alt", "tag": People|Environment|Activity|Process|Work }]
   status            text not null default 'draft' check (status in ('draft', 'published', 'needs_review')),
@@ -56,6 +57,9 @@ create table if not exists public.studios (
   updated_at        timestamptz not null default now(),
   constraint studios_has_public_link check (coalesce(website, '') <> '' or coalesce(instagram, '') <> '')
 );
+
+-- Added after the first release; `create table if not exists` skips it on existing projects.
+alter table public.studios add column if not exists approaches jsonb not null default '[]';
 
 -- Additional categories (the primary one lives on studios.primary_category).
 -- PRD section 11: one primary plus up to two others.
@@ -199,6 +203,9 @@ begin
                                    case when jsonb_typeof(p_studio->'specialties') = 'array'
                                         then p_studio->'specialties' else '[]'::jsonb end))
                             else s.specialties end,
+    approaches       = case when p_studio ? 'approaches' then
+                         case when jsonb_typeof(p_studio->'approaches') = 'array' then p_studio->'approaches' else '[]' end
+                       else s.approaches end,
     approach         = case when p_studio ? 'approach' then nullif(btrim(p_studio->>'approach'), '') else s.approach end,
     process          = case when p_studio ? 'process' then
                          case when jsonb_typeof(p_studio->'process') = 'array' then p_studio->'process' else '[]' end
@@ -209,6 +216,9 @@ begin
     projects         = case when p_studio ? 'projects' then
                          case when jsonb_typeof(p_studio->'projects') = 'array' then p_studio->'projects' else '[]' end
                        else s.projects end,
+    photos           = case when p_studio ? 'photos' then
+                         case when jsonb_typeof(p_studio->'photos') = 'array' then p_studio->'photos' else '[]' end
+                       else s.photos end,
     contact_email    = case when p_studio ? 'contact_email'
                             then nullif(btrim(p_studio->>'contact_email'), '') else s.contact_email end,
     contact_phone    = case when p_studio ? 'contact_phone'

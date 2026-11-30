@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { useDirectory } from '../state/directory'
-import { categoryLine, getArea } from '../lib/catalog'
+import { categoryLine } from '../lib/catalog'
 import { track } from '../lib/analytics'
 import { EASE_OUT } from '../lib/motion'
 import Button from '../components/Button'
@@ -93,7 +93,10 @@ export default function StudioListPanel() {
 
 const TABS = ['specialty', 'contact']
 
-/** Figma "Map/Sidebar" Pages=Previous: badges, name, line, and Spesialisasi / Kontak tabs. */
+/**
+ * Figma "Map/Sidebar" Pages=Previous ("Sidebar/Card" State=Actived): the region bar,
+ * badges, name, line, and Spesialisasi / Kontak tabs.
+ */
 function ShortProfile({ studio, focusRef }) {
   const { setSelectedSlug } = useDirectory()
   const [tab, setTab] = useState('specialty')
@@ -127,7 +130,8 @@ function ShortProfile({ studio, focusRef }) {
           <ArrowLeft size={14} aria-hidden="true" />
           {t.list.back}
         </button>
-        <StudioBadges studio={studio} />
+        <span className="sidebar-profile__bar" style={{ '--region': `var(--region-${studio.area})` }} aria-hidden="true" />
+        <StudioBadges studio={studio} meta />
         <div className="sidebar-profile__text">
           <p className="sidebar-profile__cats">{categoryLine(studio)}</p>
           <h3 id={`${id}-name`} className="sidebar-profile__name">
@@ -239,7 +243,6 @@ function StudioRow({ studio, index, focusRef }) {
   const ref = useRef(null)
   const selected = selectedSlug === studio.slug
   const active = selected || hoveredSlug === studio.slug
-  const area = getArea(studio.area)
 
   // Selecting a pin brings its row into view (FR-06 "and vice versa").
   useEffect(() => {
@@ -280,12 +283,7 @@ function StudioRow({ studio, index, focusRef }) {
           track('list_click', { studio: studio.slug })
         }}
       >
-        {area && (
-          <span className="studio-row__code">
-            <span className="visually-hidden">{area.name}, </span>
-            {area.code}
-          </span>
-        )}
+        <StudioBadges studio={studio} meta />
         <span className="studio-row__text">
           <span className="studio-row__name">{studio.name}</span>
           <span className="studio-row__cats">{categoryLine(studio)}</span>

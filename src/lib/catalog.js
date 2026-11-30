@@ -11,6 +11,15 @@ export const getCategory = (id) => categoryById.get(id)
 export const getArea = (id) => areaById.get(id)
 export const categoryName = (id) => categoryById.get(id)?.name ?? id
 
+/** Documentation photo tags: `value` is stored and shown on the profile's portfolio filter. */
+export const photoTags = [
+  { value: 'People', label: 'Orang' },
+  { value: 'Environment', label: 'Lingkungan' },
+  { value: 'Activity', label: 'Aktivitas' },
+  { value: 'Process', label: 'Proses' },
+  { value: 'Work', label: 'Karya' },
+]
+
 /** "Branding · UI/UX": a studio's categories as one line. */
 export const categoryLine = (studio) => studio.categories.map(categoryName).join(' · ')
 

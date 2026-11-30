@@ -4,7 +4,9 @@
 import { Stack } from '@phosphor-icons/react/dist/csr/Stack'
 import { GridFour as PhosphorGridFour } from '@phosphor-icons/react/dist/csr/GridFour'
 import { File as PhosphorFile } from '@phosphor-icons/react/dist/csr/File'
+import { TrashSimple as PhosphorTrashSimple } from '@phosphor-icons/react/dist/csr/TrashSimple'
 
+export { ArrowDown } from '@phosphor-icons/react/dist/csr/ArrowDown'
 export { ArrowLeft } from '@phosphor-icons/react/dist/csr/ArrowLeft'
 export { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
 export { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
@@ -19,6 +21,7 @@ export { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
 export { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
 export { CaretUp } from '@phosphor-icons/react/dist/csr/CaretUp'
 export { CaretDown } from '@phosphor-icons/react/dist/csr/CaretDown'
+export { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight'
 export { CaretLineLeft } from '@phosphor-icons/react/dist/csr/CaretLineLeft'
 export { CaretLineRight } from '@phosphor-icons/react/dist/csr/CaretLineRight'
 export { CaretLineUp } from '@phosphor-icons/react/dist/csr/CaretLineUp'
@@ -35,6 +38,13 @@ export { Question } from '@phosphor-icons/react/dist/csr/Question'
 export { Upload } from '@phosphor-icons/react/dist/csr/Upload'
 export { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 export { Microphone } from '@phosphor-icons/react/dist/csr/Microphone'
+export { Medal } from '@phosphor-icons/react/dist/csr/Medal'
+export { SealCheck } from '@phosphor-icons/react/dist/csr/SealCheck'
+export { ChartLineUp } from '@phosphor-icons/react/dist/csr/ChartLineUp'
+export { FolderOpen } from '@phosphor-icons/react/dist/csr/FolderOpen'
+export { Heart } from '@phosphor-icons/react/dist/csr/Heart'
+export { ThumbsUp } from '@phosphor-icons/react/dist/csr/ThumbsUp'
+export { ThumbsDown } from '@phosphor-icons/react/dist/csr/ThumbsDown'
 
 /** The header's menu icon is GridFour at fill weight (as in the Figma header). */
 export function GridFour(props) {
@@ -44,6 +54,11 @@ export function GridFour(props) {
 /** The image uploader's File icon, at fill weight as in the Figma "_IMGUploader Base". */
 export function FileFill(props) {
   return <PhosphorFile weight="fill" {...props} />
+}
+
+/** The list rows' remove button icon, at fill weight as in the Figma "Button/Buttons destructive". */
+export function TrashSimpleFill(props) {
+  return <PhosphorTrashSimple weight="fill" {...props} />
 }
 
 // Keyed "<category>-<variant>", e.g. "branding-bold".

@@ -57,6 +57,7 @@
   --region-timur: #bf1e2e;
   --region-selatan: #0489cc;
   --region-barat: #f1592a;
+  --adgi: #d62839; /* verified-label-colors/terindeks-adgi */
 
   --radius-tab: 2px 8px 8px 8px;
   --touch: 44px;
@@ -1109,6 +1110,48 @@ img {
   pointer-events: none;
 }
 
+.labeled-box--stat {
+  padding: 60px 20px 20px;
+}
+
+.labeled-box__stat {
+  position: relative;
+  z-index: 1;
+}
+
+.labeled-box__count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font: 700 48px/60px var(--font-head);
+  letter-spacing: -0.02em;
+  color: var(--btn-base);
+}
+
+.labeled-box__count-icon {
+  display: flex;
+  padding: 7px 6px;
+  background: var(--btn-base);
+  color: var(--canvas);
+}
+
+.labeled-box__caption {
+  margin: 0;
+  font: 400 16px/24px var(--font-body);
+  color: var(--text-secondary);
+}
+
+/* The stat's icon, large and faint, running off the box's right edge. */
+.labeled-box__mark {
+  position: absolute;
+  top: 57px;
+  right: -51px;
+  color: var(--btn-base);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
 .labeled-box__list {
   display: grid;
   margin: 0;
@@ -1117,8 +1160,11 @@ img {
   border-top: 1px solid var(--btn-base);
 }
 
+/* Filled column by column, as in the Figma legend. */
 .labeled-box--cat-lg .labeled-box__list {
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-auto-flow: column;
 }
 
 .labeled-box__row {
@@ -1133,11 +1179,11 @@ img {
   color: var(--btn-base);
 }
 
-.labeled-box--cat-lg .labeled-box__row:nth-child(even) {
+.labeled-box--cat-lg .labeled-box__row--col2 {
   border-left: 1px solid var(--btn-base);
 }
 
-.labeled-box--cat-lg .labeled-box__row:nth-last-child(-n + 2),
+.labeled-box--cat-lg .labeled-box__row--col-end,
 .labeled-box--cat-sm .labeled-box__row:last-child {
   border-bottom: 0;
 }
@@ -1279,6 +1325,59 @@ img {
 /* On this page the step boxes sit on paper, not on the lighter surface. */
 .about .labeled-box--step {
   background: var(--canvas);
+}
+
+/* "Pendekatan & Proses": each of the studio's approaches as a headline and text, two
+   per row (one on phones), under any process steps. */
+.studio-page__approaches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-page__approaches:first-child {
+  margin-top: 0;
+}
+
+.studio-page__approach {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--btn-base);
+}
+
+.studio-page__approach-number {
+  font: 500 12px/18px var(--font-body);
+  color: var(--text-border);
+}
+
+.studio-page__approach-title {
+  margin: 0;
+  font: 700 24px/32px var(--font-head);
+  color: var(--btn-base);
+}
+
+.studio-page__approach-body {
+  margin: 0;
+  font: 400 16px/24px var(--font-body);
+  color: var(--btn-base);
+  white-space: pre-line;
+}
+
+@media (max-width: 727px) {
+  .studio-page__approaches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .studio-page__approach-title {
+    font-size: 20px;
+    line-height: 28px;
+  }
 }
 
 .about__note,
@@ -1761,6 +1860,43 @@ img {
   max-width: 100%;
 }
 
+.review__image--card img {
+  width: 48px;
+}
+
+/* Process steps keep their lines. */
+.review__text {
+  white-space: pre-line;
+}
+
+/* Team members, projects and photos in a submission. */
+.review__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review__rows li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.review__rows li > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review__row-detail {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .studio-editor__images {
   display: flex;
   flex-wrap: wrap;
@@ -1917,7 +2053,9 @@ img {
   color: var(--text-secondary);
 }
 
-/* Repeating rows (team members, projects). */
+/* Repeating rows (approaches, team members, projects, photos): Figma
+   "Input/Form/Special Form". Each row is a grey-ruled box tagged with an ink chip on its
+   top edge; Turunkan and Hapus sit at its foot, "Tambahkan …" under the list. */
 .list-editor {
   display: flex;
   flex-direction: column;
@@ -1933,10 +2071,7 @@ img {
   padding: 0;
 }
 
-.register-form .list-editor__legend {
-  color: var(--btn-base);
-}
-
+.list-editor__hint,
 .list-editor__empty {
   margin: 0;
   font-size: 13px;
@@ -1946,10 +2081,15 @@ img {
 .list-editor__items {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The chip's 22px straddles the top border, so 12px of air above each row keeps it clear. */
+.list-editor__item {
+  padding-top: 12px;
 }
 
 .list-editor__row {
@@ -1958,22 +2098,61 @@ img {
   gap: 16px;
   min-width: 0;
   margin: 0;
-  padding: 16px;
-  border: 1px solid var(--line-soft);
-  background: var(--surface);
+  padding: 32px;
+  border: 1px solid var(--text-secondary);
+  background: var(--canvas);
 }
 
+/* A canvas gap of 8px each side around the chip, which starts 28px in. */
 .list-editor__title {
-  padding: 0 6px;
-  font: 700 12px/18px var(--font-body);
-  text-transform: uppercase;
-  color: var(--btn-base);
+  margin-left: -12px;
+  padding: 0 8px;
+  background: var(--canvas);
 }
 
-/* The checkbox sits level with the inputs beside it. */
+.list-editor__title span {
+  display: block;
+  padding: 2px 8px;
+  background: var(--btn-base);
+  font: 500 12px/18px var(--font-body);
+  text-transform: uppercase;
+  color: var(--canvas);
+}
+
+.list-editor__row .register-form__row {
+  column-gap: 20px;
+  row-gap: 16px;
+}
+
+/* The checkbox sits level with the inputs beside it, or under them when it has a hint. */
 .list-editor__check {
   align-self: end;
   min-height: 54px;
+}
+
+.list-editor__check.checkbox--hint {
+  align-self: start;
+  min-height: 0;
+}
+
+/* Two-line text area (Isi) instead of the 200px default. */
+.list-editor__area--short {
+  min-height: 0;
+}
+
+.list-editor__area--short .field__hint {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.list-editor__area--short:not(.field--error) .field__hint {
+  color: var(--text-border);
+}
+
+/* Figma Team variant: the Internship box is ink-ruled on canvas. */
+.list-editor__check .checkbox__box {
+  border-color: var(--btn-base);
+  background: var(--canvas);
 }
 
 .list-editor__actions {
@@ -1982,8 +2161,52 @@ img {
   gap: 8px;
 }
 
+.btn.list-editor__remove {
+  font-weight: 700;
+}
+
 .list-editor__add {
   align-self: flex-start;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.list-editor__wide {
+  grid-column: 1 / -1;
+}
+
+/* Image fields in a row start in the Figma "Placeholder" state: grey label and dashes,
+   ink on hover or focus (the "Hover" state). The card hint is a plain note. */
+.list-editor .image-field:not(.field--error) {
+  --upload-color: var(--text-border);
+}
+
+.list-editor .image-field:not(.field--error):is(:hover, :focus-within) {
+  --upload-color: var(--btn-base);
+}
+
+.list-editor .image-field:not(.field--error) .field__label {
+  color: var(--upload-color);
+}
+
+.list-editor .image-field:not(.field--error) .image-field__frame:not(.has-image) {
+  border-color: var(--upload-color);
+}
+
+.image-field--card .image-field__hints {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* On phones the box keeps 12px at the sides and the chip moves in to 4px. */
+@container (max-width: 560px) {
+  .list-editor__row {
+    padding: 32px 12px;
+  }
+
+  .list-editor__title {
+    margin-left: -8px;
+  }
 }
 
 @media (max-width: 727px) {
@@ -2005,13 +2228,15 @@ img {
 @container (max-width: 420px) {
   .labeled-box--cat-lg .labeled-box__list {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-flow: row;
   }
 
-  .labeled-box--cat-lg .labeled-box__row:nth-child(even) {
+  .labeled-box--cat-lg .labeled-box__row--col2 {
     border-left: 0;
   }
 
-  .labeled-box--cat-lg .labeled-box__row:nth-last-child(2) {
+  .labeled-box--cat-lg .labeled-box__row--col-end:not(:last-child) {
     border-bottom: 1px solid var(--btn-base);
   }
 }
@@ -2100,10 +2325,57 @@ img {
   padding: 24px 0;
 }
 
-.submission__side {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+/* What stays in view while the form scrolls. sm: only the checklist bar, so the aside
+   and its panel step out of the layout (display: contents) and the checklist sticks
+   within the whole form. md / lg: the request type and checklist together (below). */
+.submission__side,
+.submission__panel {
+  display: contents;
+}
+
+.submission .submission__checklist {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  /* 24px under the request type, as in the panel; 12px of canvas above the bar once stuck. */
+  margin-top: -8px;
+  padding-top: 12px;
+  background: var(--canvas);
+}
+
+/* md: the whole block sticks with 12px of canvas around it (the negative margin keeps
+   the resting layout as designed) and, where supported, an ink rule under it once stuck. */
+@container submission (min-width: 600px) {
+  .submission__side {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: -12px 0;
+    container-type: scroll-state;
+  }
+
+  .submission__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid transparent;
+    background: var(--canvas);
+  }
+
+  .submission .submission__checklist {
+    position: relative;
+    z-index: auto;
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
+@container scroll-state(stuck: top) {
+  .submission__panel {
+    border-bottom-color: var(--btn-base);
+  }
 }
 
 .choice {
@@ -2197,8 +2469,16 @@ img {
   display: none;
 }
 
+/* md / sm: the open checklist hangs over the form, scrolling within the screen. */
 .submission__progress {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: max(200px, calc(100dvh - 240px));
+  overflow-y: auto;
   padding: 24px 12px;
+  border-bottom: 1px solid var(--btn-base);
   background: var(--canvas);
 }
 
@@ -2235,6 +2515,11 @@ img {
     flex: none;
   }
 
+  /* Room for the taller stuck block above the open checklist. */
+  .submission__progress {
+    max-height: max(200px, calc(100dvh - 380px));
+  }
+
   /* Size=md closes the form with an ink rule. */
   .submission__main {
     padding-bottom: 24px;
@@ -2248,8 +2533,17 @@ img {
     gap: 50px;
   }
 
+  /* The sidebar sticks 24px from the top, beside the ink rule; no rule under it. */
   .submission__side {
     flex: 0 0 407px;
+    align-self: flex-start;
+    top: 24px;
+    margin: 0;
+  }
+
+  .submission__panel {
+    padding: 0;
+    border-bottom: 0;
   }
 
   .submission__main {
@@ -2277,8 +2571,12 @@ img {
 
   /* No panel around the list on lg: it sits 12px under its title, flush left. */
   .submission__progress {
+    position: static;
+    max-height: none;
+    overflow: visible;
     margin-top: 12px;
     padding: 0;
+    border-bottom: 0;
   }
 }
 
@@ -2319,10 +2617,100 @@ img {
   align-items: start;
 }
 
+/* Figma "Section heading" Variant=SubHeading over each part of the form: a 32px caret
+   and 30/38 title on an ink rule (sm: 20px, 24/32), the fields indented 42px (sm: 32px). */
+.register-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.register-form__heading {
+  margin: 0;
+  border-bottom: 1px solid var(--btn-base);
+  font: 700 30px/38px var(--font-head);
+  color: var(--btn-base);
+}
+
+/* The whole heading is the show/hide button; the caret turns down while open. */
+.register-form__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 0 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.register-form__toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.register-form__caret {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  transition: rotate 0.2s ease-out;
+}
+
+.register-form__section.is-open .register-form__caret {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .register-form__caret {
+    transition: none;
+  }
+}
+
+.register-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-inline: 42px;
+}
+
+.register-form__body[hidden] {
+  display: none;
+}
+
+/* The submit button lines up with the sections' fields. */
+.register-form__submit--indented {
+  margin-left: 42px;
+}
+
+/* Portofolio and Dokumentasi: a 24/32 title over a 16/24 line, 10px above the rows. */
+.register-form__body > .list-editor > .list-editor__legend {
+  margin-bottom: 0;
+  font: 700 24px/32px var(--font-head);
+  text-transform: none;
+  color: var(--btn-base);
+}
+
+.register-form__body > .list-editor > .list-editor__hint {
+  font: 400 16px/24px var(--font-body);
+  color: var(--btn-base);
+}
+
+/* Hints (and the error messages that take their place) at 12/18 on every screen size. */
+.register-form .field__hint {
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .register-form__categories {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -2346,6 +2734,7 @@ img {
 
 .register-form__submit {
   align-self: flex-start;
+  margin-top: 4px;
 }
 
 /* Image upload (Figma "Input/ImageUpload"): a dashed drop area with the File icon,
@@ -2382,6 +2771,11 @@ img {
 .image-field--cover .has-image {
   width: 100%;
   aspect-ratio: 4 / 1;
+}
+
+.image-field--card .has-image {
+  width: min(100%, 180px);
+  aspect-ratio: 3 / 4;
 }
 
 .image-field__prompt {
@@ -2453,9 +2847,35 @@ img {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Size=sm lists Instagram before Website. */
-  .register-form__instagram {
+  .register-form__row {
+    row-gap: 12px;
+  }
+
+  /* Size=sm puts the header upload before the logo. */
+  .register-form__cover {
     order: -1;
+  }
+
+  .register-form__heading {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .register-form__toggle {
+    gap: 12px;
+  }
+
+  .register-form__submit--indented {
+    margin-left: 32px;
+  }
+
+  .register-form__caret {
+    width: 20px;
+    height: 20px;
+  }
+
+  .register-form__body {
+    padding-inline: 32px;
   }
 }
 
@@ -3385,6 +3805,34 @@ button.tag-region {
   color: var(--badge-fg);
 }
 
+/* "MiniLabel/Verified": the ADGI medal on red, 22px like the icon boxes. The medal and
+   the rate tags stand 8px off the category icons, which keep 4px between them. */
+.studio-badges__medal {
+  display: grid;
+  margin-right: 4px;
+  padding: 4px;
+  background: var(--adgi);
+  color: var(--canvas);
+}
+
+/* "Tag/Rate": like and dislike counts, side by side. */
+.studio-badges__rates {
+  display: flex;
+  margin-left: 4px;
+}
+
+.studio-badges__rate {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1.5px solid var(--btn-base);
+  background: var(--btn-base);
+  color: var(--canvas);
+  font: 500 11px/18px var(--font-body);
+}
+
 /* ---------- Panel: "Map/Sidebar" (Pages=Default) ---------- */
 
 .sidebar {
@@ -3498,13 +3946,6 @@ button.tag-region {
   outline-offset: -3px;
 }
 
-.studio-row__code {
-  padding: 2px 10px;
-  background: var(--region);
-  color: var(--canvas);
-  font: 500 12px/18px var(--font-body);
-}
-
 .studio-row__text {
   display: flex;
   flex-direction: column;
@@ -3571,6 +4012,14 @@ button.tag-region {
 .sidebar-profile__back:hover {
   color: var(--btn-hover);
   text-decoration: underline;
+}
+
+/* The studio's region color as an 8px rule, 16px from the back link and the badges. */
+.sidebar-profile__bar {
+  align-self: stretch;
+  height: 8px;
+  margin-bottom: 4px;
+  background: var(--region);
 }
 
 .sidebar-profile__text {
@@ -3647,14 +4096,10 @@ button.tag-region {
   margin: 0;
 }
 
-.contact-card--compact {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-}
-
-.contact-card--compact .contact-card__item {
-  font: 400 14px/20px var(--font-body);
+/* Figma "Contact" size sm in the panel: website and Instagram share a row, the direct
+   contacts each take a row of their own. */
+.contact-card--compact .contact-card__item--phone {
+  grid-column: 1 / -1;
 }
 
 /* "Sidebar/CTA": the one button set in sentence case. */
@@ -3683,13 +4128,15 @@ button.tag-region {
 
 /* Figma "Pages/Detailed Studio", on the About grid: desktop >= 1100px (110px gutters),
    tablet 728-1099px (62px), mobile < 728px (32px). Content is at most 1220px wide.
-   The logo overlaps the cover by half its size. */
+   The logo overlaps the cover by half its size. The hero follows "Templates/Hero Section". */
 .studio-page {
   --page-x: 110px;
   --page-y: 100px;
   --cover-h: 320px;
   --logo: 200px;
+  --logo-border: 8px;
   --logo-gap: 80px;
+  --medal: 80px;
   background: var(--canvas);
 }
 
@@ -3713,6 +4160,7 @@ button.tag-region {
   width: var(--logo);
   height: var(--logo);
   margin: calc(var(--logo) / -2) 0 0 -1px;
+  border: var(--logo-border) solid var(--canvas);
   background: var(--canvas);
 }
 
@@ -3724,18 +4172,30 @@ button.tag-region {
   object-fit: cover;
 }
 
+/* The ADGI medal sits on the logo's bottom-right corner: a red square in a canvas frame. */
+.studio-hero__medal {
+  position: absolute;
+  right: calc(var(--medal) * -0.45 - var(--logo-border));
+  bottom: calc(var(--medal) * -0.45 - var(--logo-border));
+  display: grid;
+  place-items: center;
+  width: var(--medal);
+  height: var(--medal);
+  border: calc(var(--medal) * 0.125) solid var(--canvas);
+  background: var(--adgi);
+  color: var(--canvas);
+}
+
+.studio-hero__medal svg {
+  width: 70%;
+  height: 70%;
+}
+
 .studio-hero__body {
   display: flex;
   flex-direction: column;
   gap: 32px;
   padding-top: var(--logo-gap);
-}
-
-.studio-hero__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
 }
 
 .studio-hero__badges {
@@ -3751,9 +4211,17 @@ button.tag-region {
 }
 
 .studio-hero__verified {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font: 400 12px/18px var(--font-body);
-  color: var(--text-secondary);
+  color: var(--btn-base);
+}
+
+.studio-hero__verified svg {
+  flex-shrink: 0;
+  color: #343330; /* Figma "stone" */
 }
 
 .studio-hero__name {
@@ -3769,6 +4237,15 @@ button.tag-region {
   color: var(--text-secondary);
 }
 
+/* Desktop: contact links, then "Salin tautan" pushed to the right. */
+.studio-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+
 .studio-hero__links {
   display: flex;
   flex-wrap: wrap;
@@ -3776,6 +4253,31 @@ button.tag-region {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.studio-hero__links[hidden] {
+  display: none;
+}
+
+.studio-hero__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  color: var(--btn-base);
+  cursor: pointer;
+}
+
+.studio-hero__toggle svg {
+  flex-shrink: 0;
+  transition: rotate 0.15s ease-out;
+}
+
+.studio-hero__toggle[aria-expanded='true'] svg {
+  rotate: 180deg;
 }
 
 /* Figma "Regional Badge" on "_Regional Badge Base". */
@@ -3858,16 +4360,131 @@ button.tag-region {
   pointer-events: none;
 }
 
+/* Figma "Analisis": desktop only, between the hero and the numbered sections. */
+.studio-page__stats {
+  padding-block: 50px;
+}
+
 .studio-page__sections {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 50px;
   padding: var(--page-y) 0;
 }
 
+/* Figma "Burger Section Waypoint": in the right gutter, staying in view while the
+   sections scroll past. Ticks are 5px bars on a 24px pitch, right-aligned. */
+.studio-page__waypoint {
+  position: absolute;
+  top: var(--page-y);
+  right: 34px;
+  bottom: var(--page-y);
+}
+
+.section-waypoint__inner {
+  position: sticky;
+  top: 40vh;
+  z-index: 5;
+}
+
+.section-waypoint__ticks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-waypoint__tick {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 33px;
+  height: 24px;
+}
+
+.section-waypoint__tick::before {
+  content: '';
+  width: var(--tick);
+  height: 5px;
+  background: var(--text-border);
+  transition:
+    width 0.2s ease-out,
+    background-color 0.2s ease-out;
+}
+
+.section-waypoint__tick.is-active::before {
+  width: 33px;
+  background: var(--btn-base);
+}
+
+/* State=Actived-PopUp: the menu opens over the ticks, flush with their right edge. It
+   stays focusable while closed, so tabbing into it opens it. */
+.section-waypoint__menu {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--canvas);
+  background: var(--btn-base);
+  list-style: none;
+  opacity: 0;
+  translate: 8px 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease-out,
+    translate 0.15s ease-out;
+}
+
+.section-waypoint__inner:hover .section-waypoint__menu,
+.section-waypoint__inner:focus-within .section-waypoint__menu {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.section-waypoint__link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 218px;
+  padding: 4px 8px;
+  font: 500 12px/18px var(--font-body);
+  color: var(--canvas);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.section-waypoint__number {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-border);
+}
+
+.section-waypoint__link:hover {
+  background: rgb(243 240 232 / 0.12);
+}
+
+.section-waypoint__link[aria-current] {
+  background: var(--canvas);
+  color: var(--btn-base);
+}
+
+.section-waypoint__link[aria-current] .section-waypoint__number {
+  color: var(--btn-base);
+}
+
+.section-waypoint__link:focus-visible {
+  outline-offset: -3px;
+}
+
 .studio-page__section {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: 32px;
 }
 
 /* The section's content under its heading (fades in as one group); laid out like the
@@ -4099,14 +4716,31 @@ button.tag-region {
 @media (max-width: 1099px) {
   .studio-page {
     --page-x: 62px;
+    --cover-h: 234px;
     --logo: 150px;
+    --logo-border: 6px;
     --logo-gap: 75px;
+    --medal: 60px;
   }
 
-  /* "Salin tautan" moves above the badges. */
-  .studio-hero__top {
-    flex-direction: column-reverse;
-    align-items: flex-start;
+  .studio-page__stats,
+  .studio-page__waypoint {
+    display: none;
+  }
+
+  /* The contact toggle and a smaller "Salin tautan" share a row; the links fold below. */
+  .studio-hero__actions {
+    align-items: center;
+    gap: 12px 24px;
+  }
+
+  .studio-hero__copy {
+    order: 1;
+  }
+
+  .studio-hero__links {
+    order: 2;
+    flex-basis: 100%;
   }
 
   .card-pager--team .card-pager__grid {
@@ -4120,7 +4754,9 @@ button.tag-region {
     --page-y: 50px;
     --cover-h: 160px;
     --logo: 100px;
+    --logo-border: 4px;
     --logo-gap: 50px;
+    --medal: 38px;
   }
 
   .studio-hero {
@@ -4131,8 +4767,32 @@ button.tag-region {
     gap: 24px;
   }
 
-  .studio-hero__text + .studio-hero__links {
+  .studio-hero__text + .studio-hero__actions {
     margin-top: 8px;
+  }
+
+  .studio-hero__verified {
+    align-items: flex-start;
+  }
+
+  .studio-hero__verified svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Toggle, links, then "Salin tautan" on its own line. */
+  .studio-hero__actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .studio-hero__links,
+  .studio-hero__copy {
+    order: 0;
+  }
+
+  .studio-hero__copy {
+    margin-top: 20px;
   }
 
   .studio-hero__name {
@@ -4144,16 +4804,6 @@ button.tag-region {
   .studio-hero__lede {
     font-size: 16px;
     line-height: 24px;
-  }
-
-  .studio-hero .btn {
-    --btn-fs: 12px;
-    --btn-lh: 18px;
-  }
-
-  .studio-hero .btn svg {
-    width: 14px;
-    height: 14px;
   }
 
   .studio-page__boxes,

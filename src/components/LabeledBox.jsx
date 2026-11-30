@@ -1,7 +1,7 @@
 // "Box with inner labels" from the Figma library: an ink-outlined box whose label sits
 // in a dark tab on its top-left edge. Variants: Process step (text on the lighter
-// surface, with an optional large Doto watermark), Category (lg: two columns, sm: one)
-// and Region (one row per region tag).
+// surface, with an optional large Doto watermark), Analytic (a count with its icon),
+// Category (lg: two columns, sm: one) and Region (one row per region tag).
 // Boxes take Framer Motion props, so a parent can bring them in one by one; the
 // watermark then slides up from the box's bottom edge.
 import { motion } from 'motion/react'
@@ -44,28 +44,68 @@ export function StepBox({ label, watermark, children, ...rest }) {
   )
 }
 
-/** All categories with their icons. `size` 'lg' (two columns) or 'sm' (one column). */
+/**
+ * Analytic: a count beside its icon over a short caption, with the icon drawn large and
+ * faint in the corner. `icon` is a Phosphor component, `weight` its Phosphor weight.
+ */
+export function StatBox({ label, icon: Icon, weight = 'regular', value, children, ...rest }) {
+  return (
+    <LabeledBox label={label} className="labeled-box--stat" {...rest}>
+      <div className="labeled-box__stat">
+        <p className="labeled-box__count">
+          <span className="labeled-box__count-icon">
+            <Icon size={26} weight={weight} aria-hidden="true" focusable="false" />
+          </span>
+          {value}
+        </p>
+        <p className="labeled-box__caption">{children}</p>
+      </div>
+      <Icon className="labeled-box__mark" size={192} weight={weight} aria-hidden="true" focusable="false" />
+    </LabeledBox>
+  )
+}
+
+// The order of the Figma "Cara membaca kode" legend, read down each column; the
+// one-column layout (tablet, phone) lists them in this order too.
+const CATEGORY_ORDER = ['branding', 'motion', 'illustration', 'editorial', 'advertising', 'uiux']
+const legendCategories = [...categories].sort(
+  (a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id),
+)
+
+/**
+ * All categories with their icons. `size` 'lg' (two columns, filled column by column)
+ * or 'sm' (one column).
+ */
 export function CategoryBox({ label = 'Kategori', size = 'lg', ...rest }) {
+  const rows = Math.ceil(legendCategories.length / 2)
   return (
     <LabeledBox label={label} className={`labeled-box--list labeled-box--cat-${size}`} {...rest}>
-      <ul className="labeled-box__list">
-        {categories.map((c) => (
-          <li key={c.id} className="labeled-box__row">
-            <CategoryIcon icon={c.icon} size={18} />
-            {c.name}
-          </li>
-        ))}
+      <ul className="labeled-box__list" style={{ '--rows': rows }}>
+        {legendCategories.map((c, i) => {
+          const col2 = i >= rows ? ' labeled-box__row--col2' : ''
+          const colEnd = i === rows - 1 || i === legendCategories.length - 1 ? ' labeled-box__row--col-end' : ''
+          return (
+            <li key={c.id} className={`labeled-box__row${col2}${colEnd}`}>
+              <CategoryIcon icon={c.icon} size={18} />
+              {c.name}
+            </li>
+          )
+        })}
       </ul>
     </LabeledBox>
   )
 }
+
+// The order of the Figma "Cara membaca kode" legend; areas.json keeps the map's order.
+const REGION_ORDER = ['pusat', 'selatan', 'barat', 'timur', 'utara']
+const legendAreas = [...areas].sort((a, b) => REGION_ORDER.indexOf(a.id) - REGION_ORDER.indexOf(b.id))
 
 /** All regions as rows of region tags. */
 export function RegionBox({ label = 'Wilayah', ...rest }) {
   return (
     <LabeledBox label={label} className="labeled-box--list" {...rest}>
       <ul className="labeled-box__list labeled-box__list--regions">
-        {areas.map((a) => (
+        {legendAreas.map((a) => (
           <li key={a.id}>
             <RegionTag id={a.id} bordered={false} className="labeled-box__region" />
           </li>

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import Button from './Button'
 import StudioEditor from './StudioEditor'
 import { TextArea } from './Fields'
-import { categoryName, getArea } from '../lib/catalog'
+import { categoryName, getArea, photoTags } from '../lib/catalog'
 import { KIND_LABEL, STATUS_LABEL, formatDateTime, friendlyError, reviewSubmission } from '../lib/admin'
 
 // Payload keys from RegisterForm and RemovalForm, in display order.
@@ -17,13 +17,50 @@ const FIELDS = [
   ['description', 'Deskripsi'],
   ['logo_url', 'Logo'],
   ['cover_url', 'Gambar header'],
+  ['founded_year', 'Sejak'],
+  ['studio_type', 'Jenis'],
+  ['specialties', 'Subspesialisasi'],
+  ['approaches', 'Pendekatan & Proses'],
+  ['approach', 'Catatan pendekatan'],
+  ['process', 'Langkah proses'],
+  ['people', 'Tim'],
+  ['projects', 'Portofolio'],
+  ['photos', 'Dokumentasi'],
   ['role', 'Hubungan dengan studio'],
   ['email', 'Email pengaju'],
   ['reason', 'Alasan'],
 ]
 // Fields a correction can change, compared against the current record.
-const COMPARABLE = ['name', 'address', 'area', 'website', 'instagram', 'categories', 'description', 'logo_url', 'cover_url']
+const COMPARABLE = [
+  'name',
+  'address',
+  'area',
+  'website',
+  'instagram',
+  'categories',
+  'description',
+  'logo_url',
+  'cover_url',
+  'founded_year',
+  'studio_type',
+  'specialties',
+  'approaches',
+  'approach',
+  'process',
+  'people',
+  'projects',
+  'photos',
+]
 const IMAGES = new Set(['logo_url', 'cover_url'])
+const tagLabel = (value) => photoTags.find((tag) => tag.value === value)?.label ?? value
+
+// Rows of the list fields as review cards: [image key, title, details].
+const ROWS = {
+  approaches: (a) => [null, a.title, [a.body]],
+  people: (p) => [p.photo, p.name, [p.role, p.internship && 'Internship']],
+  projects: (p) => [p.image, p.title, [p.year, p.category && categoryName(p.category), p.description, p.url]],
+  photos: (p) => [p.src, p.alt || 'Tanpa keterangan', [p.tag && tagLabel(p.tag)]],
+}
 
 const show = (key, v) => {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '—'
@@ -31,16 +68,52 @@ const show = (key, v) => {
   if (key === 'area') return getArea(v)?.name ?? v
   if (key === 'website') return String(v).replace(/^https?:\/\//i, '').replace(/\/$/, '')
   if (key === 'instagram') return `@${String(v).replace(/^@/, '')}`
+  if (key === 'specialties') return v.join(', ')
+  if (key === 'process') return v.map((step, i) => `${i + 1}. ${step}`).join('\n')
+  if (ROWS[key]) return v.map((row) => ROWS[key](row)[1]).join(', ')
   return String(v)
 }
-const same = (a, b) => show('x', a).toLowerCase() === show('x', b).toLowerCase()
+// Lists compare in full (a changed photo is a change); the rest as shown, ignoring case.
+const same = (key, a, b) =>
+  Array.isArray(a) || Array.isArray(b)
+    ? JSON.stringify(a ?? []) === JSON.stringify(b ?? [])
+    : show(key, a).toLowerCase() === show(key, b).toLowerCase()
 
-/** A value as shown in the review: uploaded images as a thumbnail linking to the file. */
+/**
+ * A value as shown in the review: uploaded images as a thumbnail linking to the file,
+ * team members, projects and photos as a list with theirs.
+ */
 function Value({ field, value }) {
-  if (!IMAGES.has(field) || !value) return show(field, value)
+  if (ROWS[field] && value?.length) {
+    return (
+      <ul className="review__rows">
+        {value.map((row, i) => {
+          const [image, title, details] = ROWS[field](row)
+          return (
+            <li key={i}>
+              {image && <Thumb src={image} className="review__image--card" />}
+              <span>
+                <strong>{title}</strong>
+                {details.filter(Boolean).map((d) => (
+                  <span key={d} className="review__row-detail">
+                    {d}
+                  </span>
+                ))}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+  if (!IMAGES.has(field) || !value) return <span className="review__text">{show(field, value)}</span>
+  return <Thumb src={value} className={`review__image--${field}`} />
+}
+
+function Thumb({ src, className }) {
   return (
-    <a href={value} target="_blank" rel="noopener noreferrer" className={`review__image review__image--${field}`}>
-      <img src={value} alt="" />
+    <a href={src} target="_blank" rel="noopener noreferrer" className={`review__image ${className}`}>
+      <img src={src} alt="" />
       <span className="visually-hidden">Buka gambar (tab baru)</span>
     </a>
   )
@@ -119,7 +192,7 @@ export default function SubmissionReview({ submission: sub, studios, onReviewed 
               </thead>
               <tbody>
                 {COMPARABLE.map((k) => {
-                  const changed = k in requested && !same(show(k, target[k]), show(k, p[k]))
+                  const changed = k in requested && !same(k, target[k], p[k])
                   return (
                     <tr key={k} className={changed ? 'is-changed' : ''}>
                       <th scope="row">{FIELDS.find(([key]) => key === k)[1]}</th>

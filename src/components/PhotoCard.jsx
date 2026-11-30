@@ -1,6 +1,7 @@
 import Button from './Button'
 import { ArrowUpRight } from './icons'
-import placeholder from '../assets/profile-placeholder.png'
+// Figma "Maskot Arkaiv": stands in for any missing photo.
+import placeholder from '../assets/maskot-arkaiv.png'
 
 /**
  * Figma "Photo Card": a photo over a paper caption, ink-outlined. Category=Profile is a

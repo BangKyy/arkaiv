@@ -18,14 +18,26 @@ const ERRORS = {
  * `hints`. The picked file is cropped to the slot's shape and compressed right away, and
  * the preview shows the result; `onChange` gets that prepared image ({ blob, type,
  * width, height, originalBytes, url }, url being its preview) or null. The cover preview
- * marks the area every screen shows.
+ * marks the area every screen shows. `error` (a message) is the form's own error for the
+ * field, such as a missing image.
  */
-export default function ImageField({ slot, label, title, hints = [], value, onChange, disabled = false }) {
+export default function ImageField({
+  slot,
+  label,
+  title,
+  hints = [],
+  value,
+  onChange,
+  error: fieldError,
+  disabled = false,
+  className = '',
+}) {
   const spec = IMAGE_SLOTS[slot]
   const inputRef = useRef(null)
   const id = useId()
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [readError, setError] = useState('')
+  const error = readError || (value ? '' : fieldError)
   const [dragging, setDragging] = useState(false)
   useLoading(busy)
 
@@ -58,7 +70,7 @@ export default function ImageField({ slot, label, title, hints = [], value, onCh
       : ''
 
   return (
-    <div className={`field image-field image-field--${slot} ${error ? 'field--error' : ''}`}>
+    <div className={`field image-field image-field--${slot} ${error ? 'field--error' : ''} ${className}`}>
       <span id={`${id}-label`} className="field__label">
         {label}
       </span>
@@ -115,7 +127,8 @@ export default function ImageField({ slot, label, title, hints = [], value, onCh
               iconPosition="left"
               onClick={browse}
               disabled={disabled || busy}
-              aria-describedby={`${id}-label ${id}-hints`}
+              aria-describedby={`${id}-label ${id}-status ${id}-hints`}
+              aria-invalid={error ? true : undefined}
             >
               Upload
             </Button>
@@ -131,7 +144,7 @@ export default function ImageField({ slot, label, title, hints = [], value, onCh
         aria-hidden="true"
         onChange={(e) => pick(e.target.files?.[0])}
       />
-      <p className="field__hint image-field__status" aria-live="polite">
+      <p id={`${id}-status`} className="field__hint image-field__status" aria-live="polite">
         {error || status}
       </p>
       {hints.length > 0 && (

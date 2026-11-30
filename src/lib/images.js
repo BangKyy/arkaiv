@@ -6,10 +6,13 @@
  * (160px on phones), so on screen it ranges from about 2.3:1 (tablet) to 6:1 (wide
  * desktop). A 4:1 image loses the least either way; `safe` is the centered share of
  * width and height that every screen shows. The logo slot is square (100 to 200px).
+ * `card` is a photo on a "Photo Card" (team members, projects, documentation), which
+ * shows it in a tall frame.
  */
 export const IMAGE_SLOTS = {
   logo: { width: 800, height: 800, maxBytes: 200 * 1024 },
   cover: { width: 2400, height: 600, maxBytes: 500 * 1024, safe: { x: 0.58, y: 0.67 } },
+  card: { width: 900, height: 1200, maxBytes: 300 * 1024 },
 }
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']

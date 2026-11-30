@@ -60,7 +60,7 @@ async function uploadSubmissionImage(client, image, folder, name) {
 
 /**
  * FR-13: queues a request in `submissions` (always pending, never read back; see
- * supabase/schema.sql). `kind` is 'new' | 'correction' | 'removal'. Images in the
+ * supabase/05-policies.sql). `kind` is 'new' | 'correction' | 'removal'. Images in the
  * payload are uploaded first, into one folder per submission: `logo` and `cover` are
  * sent as `logo_url` / `cover_url`, and the images in `people`, `projects` and `photos`
  * rows are replaced by their URLs. Throws on failure.

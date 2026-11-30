@@ -1,4 +1,4 @@
-// Maps a Supabase `studios` row (see supabase/schema.sql) to the shape the app uses.
+// Maps a Supabase `studios` row (see supabase/02-studios.sql) to the shape the app uses.
 // Pure module with no imports, so both the browser and scripts/snapshot.js can use it.
 
 export const STUDIO_SELECT = '*, studio_categories(category_id)'

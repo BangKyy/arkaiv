@@ -51,7 +51,7 @@ src/
     areas.json            wilayah + area codes (P/U/T/S/B-SUB)
     surabaya-wilayah.geo.json   PLACEHOLDER simplified boundaries
 scripts/                  snapshot.js, check-data.js, prerender.js
-supabase/schema.sql       tables + row level security (apply manually)
+supabase/                 database SQL, one file per category (run by hand; see supabase/README.md)
 public/.htaccess          Apache rewrites, compression, cache headers
 ```
 

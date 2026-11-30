@@ -94,7 +94,7 @@ export async function listStudios() {
 
 /**
  * Approves or rejects one submission; on approval the change is applied in the same
- * transaction (see review_submission in supabase/schema.sql). Throws on failure.
+ * transaction (see review_submission in supabase/06-functions.sql). Throws on failure.
  */
 export async function reviewSubmission({ id, decision, note, studioId, studio, categories }) {
   const client = await getAdminClient()

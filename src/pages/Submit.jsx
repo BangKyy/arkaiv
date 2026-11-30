@@ -22,7 +22,7 @@ import { StepBox } from '../components/LabeledBox'
 // Layout follows the Figma "Pages/Studio Regist Pages" screens (lg, md, sm).
 const FORM_URL = import.meta.env.VITE_SUBMISSION_FORM_URL
 
-// Request types; `value` matches submissions.kind in supabase/schema.sql.
+// Request types; `value` matches submissions.kind in supabase/03-submissions.sql.
 const KINDS = [
   { value: 'new', label: 'Daftar baru', param: null },
   { value: 'correction', label: 'Koreksi data', param: 'koreksi' },

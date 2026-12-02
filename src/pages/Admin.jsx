@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { usePageMeta } from '../lib/hooks'
+import { useMediaQuery, usePageMeta } from '../lib/hooks'
 import { useLoading } from '../lib/progress'
 import { hasSupabase } from '../lib/studios'
 import {
   KIND_LABEL,
   STATUS_LABEL,
+  STUDIO_STATUS_LABEL,
   formatDateTime,
   getAdminClient,
   isAdmin,
@@ -15,16 +16,34 @@ import {
   signIn,
   signOut,
 } from '../lib/admin'
-import { ArrowClockwise, ArrowUpRight, EnvelopeSimple } from '../components/icons'
+import { verificationOf, VERIFICATIONS } from '../lib/verification'
+import {
+  ArrowClockwise,
+  ArrowUpRight,
+  Buildings,
+  CaretDown,
+  CaretLineLeft,
+  CaretLineRight,
+  EnvelopeSimple,
+  Flag,
+  SignOut,
+  ThumbsDown,
+  ThumbsUp,
+  Tray,
+} from '../components/icons'
 import Button from '../components/Button'
 import { TextField } from '../components/Fields'
 import SubmissionReview from '../components/SubmissionReview'
 import StudioManager from '../components/StudioManager'
+import VerificationBadge from '../components/VerificationBadge'
+import logo from '../assets/logo.svg'
 
-// Admin dashboard. "Pengajuan": every request from the registration, correction and
-// removal forms waits here as `pending` until an admin approves or rejects it; only
-// approval changes the directory. "Studio": admins edit, publish, hide, add and delete
-// studios directly. Not linked from the site and kept out of search engines.
+// Admin dashboard, laid out like a typical dashboard: no site header or footer (App.jsx),
+// a sidebar with the sections, a live summary and the account, and the section beside
+// it. "Pengajuan": every request from the registration, correction, removal and report
+// forms waits here as `pending` until an admin approves or rejects it; only approval
+// changes the directory. "Studio": admins edit, publish, hide, add and delete studios
+// directly. Not linked from the site and kept out of search engines.
 
 export default function Admin() {
   usePageMeta('Admin')
@@ -32,17 +51,18 @@ export default function Admin() {
   const auth = useAdminAuth()
   useLoading(auth.phase === 'loading')
 
+  if (auth.phase === 'ready') return <Dashboard email={auth.email} />
+
+  // Signed out, checking or refused: a card in the middle of the screen.
   return (
-    <article className="about about--admin">
-      <header className="about__hero">
-        <div className="about__inner">
-          <p className="about__eyebrow">Arkaiv</p>
-          <h1 className="about__title">
-            Dasbor <span className="about__title-accent">Admin.</span>
-          </h1>
-        </div>
-      </header>
-      <div className="about__inner admin">
+    <div className="dash-gate">
+      <div className="dash-gate__card">
+        <Link to="/" className="dash-gate__brand">
+          <img src={logo} alt="arkaiv" width="133" height="28" />
+        </Link>
+        <h1 className="dash-gate__title">
+          Dasbor <span className="dash-gate__accent">Admin.</span>
+        </h1>
         {auth.phase === 'unconfigured' && (
           <p className="notice" role="status">
             Supabase belum diatur. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> di
@@ -66,9 +86,11 @@ export default function Admin() {
             Tidak bisa memeriksa akses: {auth.message}
           </p>
         )}
-        {auth.phase === 'ready' && <Dashboard email={auth.email} />}
+        <Link to="/" className="dash-gate__back">
+          Kembali ke situs
+        </Link>
       </div>
-    </article>
+    </div>
   )
 }
 
@@ -150,12 +172,36 @@ function LoginForm() {
   )
 }
 
+// The collapsed sidebar is a per-browser preference; without storage it just starts open.
+const COLLAPSED_KEY = 'arkaiv-admin-sidebar-collapsed'
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+const writeCollapsed = (value) => {
+  try {
+    localStorage.setItem(COLLAPSED_KEY, value ? '1' : '0')
+  } catch {
+    // Not remembered; the toggle still works for this visit.
+  }
+}
+
 const STATUS_FILTERS = ['pending', 'approved', 'rejected', 'all']
-const KIND_FILTERS = ['all', 'new', 'correction', 'removal']
+// Requests from the forms on /daftar; reports (from studio pages) are their own section.
+const REQUEST_KINDS = ['new', 'correction', 'removal']
+const LEDES = {
+  pengajuan: 'Pengajuan dari formulir pendaftaran, koreksi, dan penghapusan. Data studio baru berubah setelah disetujui.',
+  laporan:
+    'Laporan pengunjung dari tombol Laporkan di halaman studio. Tandai studio Bermasalah, catat sudah ditindaklanjuti, atau tolak.',
+  studio: 'Ubah, terbitkan, sembunyikan, tambah, dan hapus studio, termasuk label verifikasinya.',
+}
 
 function Dashboard({ email }) {
   const [params] = useSearchParams()
-  const tab = params.get('tab') === 'studio' ? 'studio' : 'pengajuan'
+  const tab = ['studio', 'laporan'].includes(params.get('tab')) ? params.get('tab') : 'pengajuan'
   const [data, setData] = useState({ submissions: [], studios: [], loaded: false })
   const [loadError, setLoadError] = useState('')
   const [flash, setFlash] = useState('')
@@ -180,69 +226,301 @@ function Dashboard({ email }) {
     setFlash(message)
     await load()
   }
-  const pending = data.submissions.filter((s) => s.status === 'pending').length
+  // Visitors' reports have a section of their own; Pengajuan keeps the other requests.
+  const waiting = (kinds) => data.submissions.filter((s) => s.status === 'pending' && kinds.includes(s.kind)).length
+  const sections = [
+    { id: 'pengajuan', to: '/admin', label: 'Pengajuan', Icon: Tray, count: waiting(REQUEST_KINDS), countLabel: 'menunggu' },
+    { id: 'laporan', to: '/admin?tab=laporan', label: 'Laporan', Icon: Flag, count: waiting(['report']), countLabel: 'menunggu' },
+    { id: 'studio', to: '/admin?tab=studio', label: 'Studio', Icon: Buildings, count: data.studios.length, countLabel: 'studio' },
+  ]
+  const current = sections.find((s) => s.id === tab)
+  const wide = useMediaQuery('(min-width: 1000px)')
+  // Desktop only: the sidebar collapses to a rail of icons; the choice is remembered.
+  const [collapsedPref, setCollapsedPref] = useState(readCollapsed)
+  const collapsed = wide && collapsedPref
+  const toggleCollapsed = () => {
+    setCollapsedPref(!collapsedPref)
+    writeCollapsed(!collapsedPref)
+  }
 
   return (
-    <>
-      <div className="admin__bar">
-        <p className="admin__muted">
-          Masuk sebagai <strong>{email}</strong>
-        </p>
-        <div className="admin__bar-actions">
-          <Button variant="outlined" size="md" icon={ArrowClockwise} iconPosition="left" onClick={load}>
-            Muat ulang
-          </Button>
-          <Button variant="outlined" size="md" onClick={signOut}>
-            Keluar
-          </Button>
+    <div className={`dash ${collapsed ? 'is-collapsed' : ''}`}>
+      <aside className="dash__sidebar" aria-label="Panel admin">
+        <div className="dash__brand">
+          {!collapsed && (
+            <>
+              <Link to="/" className="dash__logo">
+                <img src={logo} alt="arkaiv" width="133" height="28" />
+              </Link>
+              <span className="dash__brand-tag">Admin</span>
+            </>
+          )}
+          {wide && (
+            <button
+              type="button"
+              className="dash__collapse"
+              aria-expanded={!collapsed}
+              title={collapsed ? 'Buka panel' : 'Ciutkan panel'}
+              onClick={toggleCollapsed}
+            >
+              {collapsed ? (
+                <CaretLineRight size={20} aria-hidden="true" focusable="false" />
+              ) : (
+                <CaretLineLeft size={20} aria-hidden="true" focusable="false" />
+              )}
+              <span className="visually-hidden">{collapsed ? 'Buka panel' : 'Ciutkan panel'}</span>
+            </button>
+          )}
         </div>
-      </div>
 
-      <nav className="admin__tabs" aria-label="Bagian admin">
-        <Link to="/admin" aria-current={tab === 'pengajuan' ? 'page' : undefined} onClick={() => setFlash('')}>
-          Pengajuan <span className="admin__tab-count">{pending} menunggu</span>
-        </Link>
-        <Link to="/admin?tab=studio" aria-current={tab === 'studio' ? 'page' : undefined} onClick={() => setFlash('')}>
-          Studio <span className="admin__tab-count">{data.studios.length}</span>
-        </Link>
-      </nav>
+        <nav className="dash__nav" aria-label="Bagian admin">
+          {sections.map(({ id, to, label, Icon, count, countLabel }) => (
+            <Link
+              key={id}
+              to={to}
+              className="dash__nav-link"
+              aria-current={tab === id ? 'page' : undefined}
+              title={collapsed ? label : undefined}
+              onClick={() => setFlash('')}
+            >
+              <Icon size={20} aria-hidden="true" focusable="false" />
+              <span className={collapsed ? 'visually-hidden' : 'dash__nav-label'}>{label}</span>
+              {data.loaded && (
+                <span className="dash__nav-count">
+                  {count}
+                  <span className="visually-hidden"> {countLabel}</span>
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
 
-      {loadError && (
-        <p className="notice notice--error" role="alert">
-          Gagal memuat data: {loadError}
-        </p>
-      )}
-      {flash && (
-        <p className="notice" role="status">
-          {flash}
-        </p>
-      )}
-      {!data.loaded && !loadError && <p className="admin__muted">Memuat…</p>}
+        {/* Stacked above the section (below 1000px) the summary folds away, so the work comes
+            first; in the collapsed rail it is left out. */}
+        {data.loaded &&
+          !collapsed &&
+          (wide ? (
+            <Summary submissions={data.submissions} studios={data.studios} />
+          ) : (
+            <details className="dash__fold">
+              <summary className="dash__fold-toggle">
+                Ringkasan
+                <CaretDown size={18} aria-hidden="true" focusable="false" />
+              </summary>
+              <Summary submissions={data.submissions} studios={data.studios} />
+            </details>
+          ))}
 
-      {data.loaded &&
-        (tab === 'studio' ? (
-          <StudioManager studios={data.studios} onChanged={onChanged} onSelect={() => setFlash('')} />
+        {collapsed ? (
+          <div className="dash__account">
+            <Button
+              variant="outlined"
+              size="sm"
+              icon={ArrowClockwise}
+              iconPosition="only"
+              aria-label="Muat ulang"
+              title="Muat ulang"
+              onClick={load}
+            />
+            <Button
+              variant="outlined"
+              size="sm"
+              icon={SignOut}
+              iconPosition="only"
+              aria-label={`Keluar (${email})`}
+              title={`Keluar (${email})`}
+              onClick={signOut}
+            />
+          </div>
         ) : (
-          <SubmissionsTab
-            submissions={data.submissions}
-            studios={data.studios}
-            onReviewed={(decision) =>
-              onChanged(decision === 'approved' ? 'Pengajuan disetujui dan data studio diperbarui.' : 'Pengajuan ditolak.')
-            }
-            onSelect={() => setFlash('')}
-          />
-        ))}
-    </>
+          <div className="dash__account">
+            <p className="dash__account-email">
+              Masuk sebagai <strong>{email}</strong>
+            </p>
+            <div className="dash__account-actions">
+              <Button variant="outlined" size="sm" icon={ArrowClockwise} iconPosition="left" onClick={load}>
+                Muat ulang
+              </Button>
+              <Button variant="outlined" size="sm" icon={SignOut} iconPosition="left" onClick={signOut}>
+                Keluar
+              </Button>
+            </div>
+            <a href="/" target="_blank" rel="noopener noreferrer" className="dash__site-link">
+              Lihat situs
+              <ArrowUpRight size={14} aria-hidden="true" focusable="false" />
+              <span className="visually-hidden"> (membuka tab baru)</span>
+            </a>
+          </div>
+        )}
+      </aside>
+
+      <div className="dash__main">
+        <header className="dash__head">
+          <p className="dash__eyebrow">Dasbor admin</p>
+          <h1 className="dash__title">{current.label}</h1>
+          <p className="dash__lede">{LEDES[tab]}</p>
+        </header>
+
+        {loadError && (
+          <p className="notice notice--error" role="alert">
+            Gagal memuat data: {loadError}
+          </p>
+        )}
+        {flash && (
+          <p className="notice" role="status">
+            {flash}
+          </p>
+        )}
+        {!data.loaded && !loadError && <p className="admin__muted">Memuat…</p>}
+
+        {data.loaded &&
+          (tab === 'studio' ? (
+            <StudioManager studios={data.studios} onChanged={onChanged} onSelect={() => setFlash('')} />
+          ) : tab === 'laporan' ? (
+            <SubmissionsTab
+              key="laporan"
+              kinds={['report']}
+              empty="Tidak ada laporan di sini."
+              prompt="Pilih laporan untuk melihat isinya dan menindaklanjutinya."
+              submissions={data.submissions}
+              studios={data.studios}
+              onReviewed={(decision) =>
+                onChanged(decision === 'approved' ? 'Laporan ditindaklanjuti.' : 'Laporan ditolak.')
+              }
+              onSelect={() => setFlash('')}
+            />
+          ) : (
+            <SubmissionsTab
+              key="pengajuan"
+              kinds={REQUEST_KINDS}
+              empty="Tidak ada pengajuan di sini."
+              prompt="Pilih pengajuan untuk melihat detail dan meninjaunya."
+              submissions={data.submissions}
+              studios={data.studios}
+              onReviewed={(decision) =>
+                onChanged(decision === 'approved' ? 'Pengajuan disetujui dan data studio diperbarui.' : 'Pengajuan ditolak.')
+              }
+              onSelect={() => setFlash('')}
+            />
+          ))}
+      </div>
+    </div>
   )
 }
 
-function SubmissionsTab({ submissions, studios, onReviewed, onSelect }) {
+/**
+ * The sidebar's live summary: the review queue by kind, studios by status and label, and
+ * the visitors' likes and dislikes over all studios.
+ */
+function Summary({ submissions, studios }) {
+  const waiting = submissions.filter((s) => s.status === 'pending' && REQUEST_KINDS.includes(s.kind))
+  const byKind = (kind) => waiting.filter((s) => s.kind === kind).length
+  const reports = submissions.filter((s) => s.kind === 'report')
+  const reportsWaiting = reports.filter((s) => s.status === 'pending').length
+  const byStatus = (status) => studios.filter((s) => s.status === status).length
+  const byLabel = (value) => studios.filter((s) => verificationOf(s) === value).length
+  const total = (key) => studios.reduce((sum, s) => sum + (s[key] ?? 0), 0).toLocaleString('id-ID')
+
+  return (
+    <div className="dash__summary">
+      <section className="dash__group" aria-labelledby="dash-queue">
+        <h2 id="dash-queue" className="dash__group-title">
+          Antrean tinjauan
+        </h2>
+        <dl className="dash__stats">
+          {REQUEST_KINDS.map((kind) => (
+            <div key={kind} className={byKind(kind) ? 'is-active' : ''}>
+              <dt>{KIND_LABEL[kind]}</dt>
+              <dd>{byKind(kind)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="dash__group" aria-labelledby="dash-reports">
+        <h2 id="dash-reports" className="dash__group-title">
+          Laporan pengunjung
+        </h2>
+        <dl className="dash__stats">
+          <div className={reportsWaiting ? 'is-active' : ''}>
+            <dt>Menunggu</dt>
+            <dd>{reportsWaiting}</dd>
+          </div>
+          <div>
+            <dt>Semua</dt>
+            <dd>{reports.length}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="dash__group" aria-labelledby="dash-studios">
+        <h2 id="dash-studios" className="dash__group-title">
+          Studio
+        </h2>
+        <dl className="dash__stats">
+          {['published', 'draft', 'needs_review'].map((status) => (
+            <div key={status}>
+              <dt>{STUDIO_STATUS_LABEL[status]}</dt>
+              <dd>{byStatus(status)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="dash__group" aria-labelledby="dash-labels">
+        <h2 id="dash-labels" className="dash__group-title">
+          Label verifikasi
+        </h2>
+        <dl className="dash__stats">
+          {VERIFICATIONS.map((v) => (
+            <div key={v.value}>
+              <dt>
+                <VerificationBadge kind={v.value} size={12} decorative />
+                {v.label}
+              </dt>
+              <dd>{byLabel(v.value)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="dash__group" aria-labelledby="dash-reactions">
+        <h2 id="dash-reactions" className="dash__group-title">
+          Respons pengunjung <span className="dash__soon">Segera</span>
+        </h2>
+        <dl className="dash__stats">
+          <div>
+            <dt>
+              <ThumbsUp size={14} aria-hidden="true" focusable="false" />
+              Suka
+            </dt>
+            <dd>{total('like_count')}</dd>
+          </div>
+          <div>
+            <dt>
+              <ThumbsDown size={14} aria-hidden="true" focusable="false" />
+              Tidak suka
+            </dt>
+            <dd>{total('dislike_count')}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  )
+}
+
+/**
+ * One review queue: the submissions of `kinds` (Pengajuan: the /daftar requests; Laporan:
+ * reports from studio pages), filtered by status, and by kind when there are several.
+ */
+function SubmissionsTab({ kinds, empty, prompt, submissions, studios, onReviewed, onSelect }) {
   const [status, setStatus] = useState('pending')
   const [kind, setKind] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
   const detailRef = useRef(null)
 
-  const byKind = submissions.filter((s) => kind === 'all' || s.kind === kind)
+  const ofSection = submissions.filter((s) => kinds.includes(s.kind))
+  const byKind = ofSection.filter((s) => kind === 'all' || s.kind === kind)
   const shown = byKind.filter((s) => status === 'all' || s.status === status)
   const count = (st) => byKind.filter((s) => st === 'all' || s.status === st).length
   const selected = submissions.find((s) => s.id === selectedId)
@@ -263,18 +541,20 @@ function SubmissionsTab({ submissions, studios, onReviewed, onSelect }) {
           onChange={setStatus}
           options={STATUS_FILTERS.map((v) => ({ value: v, label: `${v === 'all' ? 'Semua' : STATUS_LABEL[v]} (${count(v)})` }))}
         />
-        <FilterGroup
-          legend="Jenis"
-          name="kind"
-          value={kind}
-          onChange={setKind}
-          options={KIND_FILTERS.map((v) => ({ value: v, label: v === 'all' ? 'Semua jenis' : KIND_LABEL[v] }))}
-        />
+        {kinds.length > 1 && (
+          <FilterGroup
+            legend="Jenis"
+            name="kind"
+            value={kind}
+            onChange={setKind}
+            options={['all', ...kinds].map((v) => ({ value: v, label: v === 'all' ? 'Semua jenis' : KIND_LABEL[v] }))}
+          />
+        )}
       </div>
 
       <div className="admin__layout">
-        <section aria-label="Daftar pengajuan" className="admin__side">
-          {!shown.length && <p className="admin__muted">Tidak ada pengajuan di sini.</p>}
+        <section aria-label="Daftar" className="admin__side">
+          {!shown.length && <p className="admin__muted">{empty}</p>}
           <ul className="admin__list">
             {shown.map((s) => (
               <li key={s.id}>
@@ -289,6 +569,9 @@ function SubmissionsTab({ submissions, studios, onReviewed, onSelect }) {
                     <span className={`review-status review-status--${s.status}`}>{STATUS_LABEL[s.status]}</span>
                   </span>
                   <span className="admin__item-name">{s.payload?.name || 'Tanpa nama'}</span>
+                  {s.kind === 'report' && s.payload?.reason && (
+                    <span className="admin__item-reason">{s.payload.reason}</span>
+                  )}
                   <span className="admin__item-date">{formatDateTime(s.created_at)}</span>
                 </button>
               </li>
@@ -296,7 +579,7 @@ function SubmissionsTab({ submissions, studios, onReviewed, onSelect }) {
           </ul>
         </section>
 
-        <section ref={detailRef} className="admin__detail" aria-label="Detail pengajuan">
+        <section ref={detailRef} className="admin__detail" aria-label="Detail">
           {selected ? (
             <SubmissionReview
               key={`${selected.id}-${selected.status}`}
@@ -305,7 +588,7 @@ function SubmissionsTab({ submissions, studios, onReviewed, onSelect }) {
               onReviewed={onReviewed}
             />
           ) : (
-            <p className="admin__muted">Pilih pengajuan untuk melihat detail dan meninjaunya.</p>
+            <p className="admin__muted">{prompt}</p>
           )}
         </section>
       </div>

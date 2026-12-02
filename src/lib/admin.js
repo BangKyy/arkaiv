@@ -4,7 +4,7 @@
 // The route guard in the UI is a convenience; RLS and review_submission() enforce access.
 import { hasSupabase } from './studios'
 
-export const KIND_LABEL = { new: 'Daftar baru', correction: 'Koreksi data', removal: 'Hapus listing' }
+export const KIND_LABEL = { new: 'Daftar baru', correction: 'Koreksi data', removal: 'Hapus listing', report: 'Laporan' }
 export const STATUS_LABEL = { pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak' }
 export const STUDIO_STATUS_LABEL = { published: 'Terbit', draft: 'Draf', needs_review: 'Perlu tinjauan' }
 
@@ -25,6 +25,7 @@ export function friendlyError(err) {
   const msg = err?.message ?? ''
   if (msg.includes('studios_slug_key')) return 'Slug ini sudah dipakai studio lain.'
   if (msg.includes('studios_has_public_link')) return 'Isi website atau Instagram (min salah satu).'
+  if (msg.includes('studios_publishable')) return 'Lengkapi wilayah, koordinat, dan kategori sebelum studio diterbitkan.'
   if (msg.includes('studios_founded_year_check')) return 'Tahun berdiri harus antara 1900 dan 2100.'
   if (msg.includes('already reviewed')) return 'Pengajuan ini sudah ditinjau admin lain. Muat ulang daftar.'
   if (msg.includes('Choose the studio')) return 'Pilih studio yang dimaksud pengajuan ini.'
@@ -81,6 +82,7 @@ export async function listStudios() {
     .from('studios')
     .select(
       'id, slug, code, name, description, primary_category, address, area, lat, lng, website, instagram, status, source, last_verified, updated_at, ' +
+        'verification, like_count, dislike_count, ' +
         'about, founded_year, studio_type, specialties, approaches, approach, process, people, projects, photos, ' +
         'contact_email, contact_phone, contact_whatsapp, opening_hours, logo_url, cover_url, studio_categories(category_id)',
     )
@@ -88,7 +90,10 @@ export async function listStudios() {
   if (error) throw error
   return data.map(({ studio_categories: extra, ...s }) => ({
     ...s,
-    categories: [s.primary_category, ...extra.map((r) => r.category_id).filter((c) => c !== s.primary_category)],
+    // A draft may have no primary category yet.
+    categories: [s.primary_category, ...extra.map((r) => r.category_id).filter((c) => c !== s.primary_category)].filter(
+      Boolean,
+    ),
   }))
 }
 

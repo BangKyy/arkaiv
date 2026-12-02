@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from './Button'
 import StudioEditor from './StudioEditor'
+import VerificationBadge from './VerificationBadge'
+import { verificationOf } from '../lib/verification'
 import { TextArea } from './Fields'
+import t from '../i18n/id'
 import { categoryName, getArea, photoTags } from '../lib/catalog'
 import { KIND_LABEL, STATUS_LABEL, formatDateTime, friendlyError, reviewSubmission } from '../lib/admin'
 
@@ -29,6 +32,7 @@ const FIELDS = [
   ['role', 'Hubungan dengan studio'],
   ['email', 'Email pengaju'],
   ['reason', 'Alasan'],
+  ['details', 'Keterangan'],
 ]
 // Fields a correction can change, compared against the current record.
 const COMPARABLE = [
@@ -148,6 +152,13 @@ export default function SubmissionReview({ submission: sub, studios, onReviewed 
 
   const reject = () => {
     if (window.confirm('Tolak pengajuan ini? Data studio tidak akan berubah.')) decide('rejected')
+  }
+  // A report is followed up either by labelling the studio Bermasalah or by noting it.
+  const approveReport = (danger) => {
+    const text = danger
+      ? `Tandai ${target.name} sebagai Bermasalah? Peringatan akan tampil di halaman studionya.`
+      : `Tandai laporan ini sudah ditindaklanjuti? Label ${target.name} tidak berubah.`
+    if (window.confirm(text)) decide('approved', { studioId: target.id, studio: danger ? { verification: 'danger' } : {} })
   }
   const approveRemoval = () => {
     const text =
@@ -309,7 +320,7 @@ export default function SubmissionReview({ submission: sub, studios, onReviewed 
             </p>
           )}
 
-          {initial && sub.kind !== 'removal' && (
+          {initial && sub.kind !== 'removal' && sub.kind !== 'report' && (
             <>
               <h3 className="review__label">
                 {sub.kind === 'new' ? 'Lengkapi data studio sebelum disetujui' : 'Data setelah koreksi'}
@@ -328,7 +339,24 @@ export default function SubmissionReview({ submission: sub, studios, onReviewed 
             </>
           )}
 
+          {sub.kind === 'report' && target && (
+            <p className="review__meta review__verification">
+              Label sekarang: <VerificationBadge kind={verificationOf(target)} size={14} decorative />
+              {t.verification[verificationOf(target)]}
+            </p>
+          )}
+
           <div className="review__actions">
+            {sub.kind === 'report' && (
+              <>
+                <Button size="xl" tone="danger" disabled={busy || !target} onClick={() => approveReport(true)}>
+                  Tandai Bermasalah
+                </Button>
+                <Button variant="outlined" size="xl" disabled={busy || !target} onClick={() => approveReport(false)}>
+                  Sudah ditindaklanjuti
+                </Button>
+              </>
+            )}
             {sub.kind === 'removal' && (
               <Button size="xl" tone="danger" disabled={busy || !target} onClick={approveRemoval}>
                 Setujui penghapusan

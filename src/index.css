@@ -58,6 +58,9 @@
   --region-selatan: #0489cc;
   --region-barat: #f1592a;
   --adgi: #d62839; /* verified-label-colors/terindeks-adgi */
+  --verified-admin: #2563eb; /* verified-label-colors/terverifikasi-admin */
+  --unverified: #6b7280; /* verified-label-colors/belum-tervalidasi */
+  --danger-label: #1f2937; /* verified-label-colors/bermasalah */
 
   --radius-tab: 2px 8px 8px 8px;
   --touch: 44px;
@@ -1532,23 +1535,431 @@ img {
   }
 }
 
-/* ---------- Admin dashboard (/admin): no Figma screen; About hero + Form styles ---------- */
+/* ---------- Admin dashboard (/admin): no Figma screen ("Dashboard Page" is empty) ----------
+   A typical dashboard in the site's materials: no site header or footer, a sidebar
+   (logo, sections, live summary, account) beside the section. From 1000px the sidebar
+   stays put while the section scrolls; below it, it stacks above the section. */
 
-.about--admin .about__title {
-  font-size: clamp(56px, 9vw, 120px);
-  line-height: 0.92;
+.main--admin {
+  overflow-y: auto;
+  background: var(--canvas);
 }
 
-.about--admin .about__title-accent {
+.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.dash__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid var(--btn-base);
+  background: #eae7de;
+  color: var(--btn-base);
+}
+
+.dash__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash__logo {
+  display: flex;
+}
+
+.dash__logo img {
+  display: block;
+  max-width: none;
+}
+
+.dash__brand-tag {
+  padding: 2px 8px;
+  background: var(--btn-base);
+  font: 500 12px/18px var(--font-body);
+  text-transform: uppercase;
+  color: var(--canvas);
+}
+
+.dash__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash__nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  font: 700 20px/28px var(--font-head);
+  color: var(--btn-base);
+  text-decoration: none;
+}
+
+.dash__nav-link:hover {
+  background: var(--canvas);
+}
+
+.dash__nav-link[aria-current='page'] {
+  background: var(--btn-base);
+  color: var(--canvas);
+}
+
+.dash__nav-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.dash__nav-link svg {
+  flex-shrink: 0;
+}
+
+.dash__nav-label {
+  flex: 1;
+}
+
+.dash__nav-count {
+  min-width: 28px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  font: 500 13px/20px var(--font-body);
+  text-align: center;
+}
+
+.dash__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dash__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--btn-base);
+}
+
+.dash__group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 500 12px/18px var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* "Segera": a feature that is not live yet, as an outlined tag after the group title. */
+.dash__soon {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.dash__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.dash__stats > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 14px/20px var(--font-body);
+}
+
+.dash__stats dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.dash__stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Queue kinds that have something waiting stand out in ink. */
+.dash__stats .is-active dt {
+  color: var(--btn-base);
+}
+
+.dash__account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--btn-base);
+}
+
+.dash__account-email {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dash__account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dash__site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--btn-base);
+}
+
+.dash__main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 24px 24px 80px;
+}
+
+.dash__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--btn-base);
+}
+
+.dash__eyebrow {
+  margin: 0;
+  font: 900 12px/18px var(--font-accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-border);
+}
+
+.dash__title {
+  margin: 0;
+  font: 700 48px/56px var(--font-head);
+  letter-spacing: -0.02em;
+  color: var(--btn-base);
+}
+
+.dash__lede {
+  margin: 0;
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* Below 1000px the summary folds under a "Ringkasan" bar, like the form's checklist bar. */
+.dash__fold-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--btn-base);
+  font: 500 14px/20px var(--font-body);
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+}
+
+.dash__fold-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.dash__fold-toggle svg {
+  transition: rotate 0.15s ease-out;
+}
+
+.dash__fold[open] .dash__fold-toggle svg {
+  rotate: 180deg;
+}
+
+.dash__fold[open] .dash__summary {
+  margin-top: 16px;
+}
+
+.dash__fold-toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash__fold-toggle svg {
+    transition: none;
+  }
+}
+
+/* Tablet: the summary's groups sit side by side under the sections. */
+@media (min-width: 600px) and (max-width: 999px) {
+  .dash__summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+  }
+
+  .dash__nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* The sidebar's collapse toggle (desktop only), at the end of the brand row. */
+.dash__collapse {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border: 1px solid var(--btn-base);
+  background: transparent;
+  color: var(--btn-base);
+  cursor: pointer;
+}
+
+.dash__collapse:hover {
+  background: var(--canvas);
+}
+
+.dash__collapse:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1000px) {
+  .dash {
+    grid-template-columns: 300px minmax(0, 1fr);
+    transition: grid-template-columns 0.2s ease-out;
+  }
+
+  /* Collapsed: a 72px rail of icons, each section's count as a small tag on its icon. */
+  .dash.is-collapsed {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .dash.is-collapsed .dash__sidebar {
+    align-items: center;
+    padding: 24px 12px;
+  }
+
+  .dash.is-collapsed .dash__collapse {
+    margin-left: 0;
+  }
+
+  .dash.is-collapsed .dash__nav-link {
+    position: relative;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .dash.is-collapsed .dash__nav-count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    padding: 0 3px;
+    background: inherit;
+    font-size: 10px;
+    line-height: 14px;
+  }
+
+  .dash.is-collapsed .dash__nav-link:not([aria-current='page']) .dash__nav-count {
+    background: #eae7de;
+  }
+
+  .dash.is-collapsed .dash__account {
+    align-self: stretch;
+    align-items: center;
+  }
+
+  .dash__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    border-right: 1px solid var(--btn-base);
+    border-bottom: 0;
+  }
+
+  .dash__main {
+    padding: 32px 40px 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash {
+    transition: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .dash__title {
+    font-size: 36px;
+    line-height: 44px;
+  }
+}
+
+/* Signed out, checking or refused: a card in the middle of the screen. */
+.dash-gate {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+}
+
+.dash-gate__card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(480px, 100%);
+  padding: 32px;
+  border: 1px solid var(--btn-base);
+  background: var(--canvas);
+}
+
+.dash-gate__brand {
+  display: flex;
+}
+
+.dash-gate__brand img {
+  display: block;
+  max-width: none;
+}
+
+.dash-gate__title {
+  margin: 0;
+  font: 700 48px/52px var(--font-head);
+  letter-spacing: -0.02em;
+  color: var(--btn-base);
+}
+
+.dash-gate__accent {
   font-family: var(--font-accent);
   font-weight: 900;
 }
 
-.admin {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding-bottom: 100px;
+.dash-gate__back {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--btn-base);
 }
 
 .admin__muted {
@@ -1567,21 +1978,6 @@ img {
 .admin__login .field,
 .admin__login .notice {
   align-self: stretch;
-}
-
-.admin__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 16px;
-  border-block: 1px solid var(--btn-base);
-}
-
-.admin__bar-actions {
-  display: flex;
-  gap: 10px;
 }
 
 .admin__filters {
@@ -1634,53 +2030,6 @@ img {
 
 .admin__side-tools .search {
   align-self: stretch;
-}
-
-.admin__tabs {
-  display: flex;
-  gap: 32px;
-  border-bottom: 1px solid var(--btn-base);
-}
-
-.admin__tabs a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: -1px;
-  padding: 8px 0 12px;
-  border-bottom: 3px solid transparent;
-  font: 700 28px/36px var(--font-head);
-  letter-spacing: -0.02em;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-
-.admin__tabs a:hover {
-  color: var(--btn-base);
-}
-
-.admin__tabs a[aria-current='page'] {
-  border-bottom-color: var(--btn-base);
-  color: var(--btn-base);
-}
-
-.admin__tab-count {
-  font: 400 13px/18px var(--font-body);
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-@media (max-width: 727px) {
-  .admin__tabs {
-    gap: 20px;
-  }
-
-  .admin__tabs a {
-    flex-direction: column;
-    gap: 0;
-    font-size: 22px;
-    line-height: 28px;
-  }
 }
 
 .review-status--published {
@@ -1741,12 +2090,37 @@ img {
 }
 
 .admin__item-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font: 700 18px/24px var(--font-head);
+}
+
+/* The studio's label and like counts under its name in the admin. */
+.review__verification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-editor__verification .choice__btn {
+  gap: 6px;
+}
+
+.studio-editor__verification .studio-editor__group-hint {
+  margin-bottom: 10px;
 }
 
 .admin__item-date {
   font-size: 12px;
   opacity: 0.75;
+}
+
+/* A report's reason, under the studio's name in the Laporan list. */
+.admin__item-reason {
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .review-status {
@@ -3805,14 +4179,15 @@ button.tag-region {
   color: var(--badge-fg);
 }
 
-/* "MiniLabel/Verified": the ADGI medal on red, 22px like the icon boxes. The medal and
-   the rate tags stand 8px off the category icons, which keep 4px between them. */
+/* "MiniLabel/Verified": the label's seal on its color, 22px like the icon boxes. The label
+   and the rate tags stand 8px off the category icons, which keep 4px between them. */
 .studio-badges__medal {
   display: grid;
   margin-right: 4px;
+}
+
+.studio-badges__medal .verification {
   padding: 4px;
-  background: var(--adgi);
-  color: var(--canvas);
 }
 
 /* "Tag/Rate": like and dislike counts, side by side. */
@@ -4182,13 +4557,227 @@ button.tag-region {
   width: var(--medal);
   height: var(--medal);
   border: calc(var(--medal) * 0.125) solid var(--canvas);
-  background: var(--adgi);
-  color: var(--canvas);
 }
 
 .studio-hero__medal svg {
   width: 70%;
   height: 70%;
+}
+
+/* Figma "Profiles" label colors (VerificationBadge): a seal in canvas on the label color.
+   Each place sets its own size; small uses keep 3px around the seal. */
+.verification {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 3px;
+  background: var(--verification);
+  color: var(--canvas);
+}
+
+.verification--adgi {
+  --verification: var(--adgi);
+}
+
+.verification--admin {
+  --verification: var(--verified-admin);
+}
+
+.verification--unverified {
+  --verification: var(--unverified);
+}
+
+.verification--danger {
+  --verification: var(--danger-label);
+}
+
+.verification.studio-hero__medal {
+  padding: 0;
+}
+
+/* Danger: a warning under the description, in the label's slate. */
+.studio-hero__danger {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 720px;
+  margin: 4px 0 0;
+  padding: 12px;
+  border-left: 3px solid var(--danger-label);
+  background: #e7e5df;
+  font: 400 14px/20px var(--font-body);
+  color: var(--btn-base);
+}
+
+.studio-hero__danger strong {
+  font-weight: 700;
+}
+
+/* Like, dislike and Laporkan under the hero's links: count buttons in the "Tag/Rate"
+   style, filled while chosen, then the outlined report button. */
+.studio-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio-feedback__react {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--btn-base);
+  background: transparent;
+  font: 500 14px/20px var(--font-body);
+  color: var(--btn-base);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+.studio-feedback__react:hover:not(:disabled) {
+  background: #e7e5df;
+}
+
+.studio-feedback__react[aria-pressed='true'] {
+  background: var(--btn-base);
+  color: var(--canvas);
+}
+
+.studio-feedback__react:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.studio-feedback__react[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+
+.studio-feedback__react:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.btn.studio-feedback__report {
+  margin-left: auto;
+}
+
+.studio-feedback__status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--error-600);
+}
+
+.studio-feedback__status:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-feedback__react {
+    transition: none;
+  }
+}
+
+/* "Laporkan studio": a native modal dialog with the form styles. */
+.report-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 1px solid var(--btn-base);
+  background: var(--canvas);
+  color: var(--btn-base);
+}
+
+.report-dialog::backdrop {
+  background: rgb(37 39 34 / 0.55);
+}
+
+.report-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--btn-base);
+}
+
+.report-dialog__title {
+  margin: 0;
+  font: 700 30px/38px var(--font-head);
+}
+
+.report-dialog__close {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin: -8px -10px 0 0;
+  border: 0;
+  background: none;
+  color: var(--btn-base);
+  cursor: pointer;
+}
+
+.btn.report-dialog__done {
+  margin-top: 16px;
+}
+
+.report-form {
+  gap: 16px;
+}
+
+.report-form__intro {
+  margin: 0;
+  font: 400 14px/20px var(--font-body);
+}
+
+.report-form__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.register-form .report-form__reasons legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--btn-base);
+}
+
+.report-form__reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 14px/20px var(--font-body);
+  cursor: pointer;
+}
+
+.report-form__reason input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--btn-base);
+}
+
+.report-form__fix a {
+  color: var(--btn-base);
+}
+
+.report-form__details {
+  min-height: 0;
+}
+
+.report-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .studio-hero__body {

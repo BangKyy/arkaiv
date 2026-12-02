@@ -5,7 +5,7 @@ export const STUDIO_SELECT = '*, studio_categories(category_id)'
 
 export function rowToStudio(row) {
   const extra = (row.studio_categories ?? []).map((r) => r.category_id)
-  const categories = [row.primary_category, ...extra.filter((c) => c !== row.primary_category)]
+  const categories = [row.primary_category, ...extra.filter((c) => c !== row.primary_category)].filter(Boolean)
   return {
     slug: row.slug,
     code: row.code ?? '',
@@ -19,8 +19,9 @@ export function rowToStudio(row) {
     specialties: row.specialties ?? [],
     address: row.address ?? '',
     area: row.area,
-    lat: Number(row.lat),
-    lng: Number(row.lng),
+    // Missing stays missing (Number(null) would be 0, a point off the coast of Africa).
+    lat: row.lat == null ? null : Number(row.lat),
+    lng: row.lng == null ? null : Number(row.lng),
     website: row.website ?? '',
     instagram: row.instagram ?? '',
     contact: {
@@ -39,23 +40,23 @@ export function rowToStudio(row) {
     projects: row.projects ?? [],
     photos: row.photos ?? [],
     status: row.status,
+    verification: row.verification ?? 'unverified',
     source: row.source ?? '',
     lastVerified: row.last_verified ?? '',
-    // Counts for the profile's "Analisis" boxes and the map list's rate tags; there are
-    // no such columns yet, so the profile shows a dash and the list leaves them out.
+    // Counts for the profile's "Analisis" boxes and the map list's rate tags. There is no
+    // view count yet, so the profile shows a dash for it; likes come from 08-reactions.sql.
     views: row.view_count ?? null,
     likes: row.like_count ?? null,
     dislikes: row.dislike_count ?? null,
   }
 }
 
-/** Only published studios with coordinates and at least one public link are shown. */
+/** Only published studios with a pin (coordinates and a category) are shown. */
 export function isListable(s) {
   return (
     s.status === 'published' &&
     Number.isFinite(s.lat) &&
     Number.isFinite(s.lng) &&
-    Boolean(s.website || s.instagram) &&
     s.categories.length > 0
   )
 }

@@ -2,8 +2,11 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Button from './Button'
 import StudioEditor from './StudioEditor'
+import VerificationBadge from './VerificationBadge'
+import { verificationOf } from '../lib/verification'
 import { SearchField } from './Fields'
 import { getArea } from '../lib/catalog'
+import t from '../i18n/id'
 import {
   STUDIO_STATUS_LABEL,
   deleteStudio,
@@ -17,10 +20,12 @@ import {
 const STATUS_FILTERS = ['all', 'published', 'draft', 'needs_review']
 
 // Same rule as isListable() in studioRow.js: what a studio needs before the map can show it.
+// What the map's pin needs before a studio can be published; studios_publishable in
+// 02-studios.sql asks the same. Everything else is optional.
 const missingForMap = (s) =>
   [
+    !s.area && 'wilayah',
     !(Number.isFinite(s.lat) && Number.isFinite(s.lng)) && 'koordinat',
-    !(s.website || s.instagram) && 'website atau Instagram',
     !s.categories?.length && 'kategori',
   ].filter(Boolean)
 
@@ -86,10 +91,13 @@ export default function StudioManager({ studios, onChanged, onSelect }) {
                 onClick={() => select(s.id)}
               >
                 <span className="admin__item-top">
-                  <span>{getArea(s.area)?.name ?? s.area}</span>
+                  <span>{getArea(s.area)?.name ?? 'Tanpa wilayah'}</span>
                   <span className={`review-status review-status--${s.status}`}>{STUDIO_STATUS_LABEL[s.status]}</span>
                 </span>
-                <span className="admin__item-name">{s.name}</span>
+                <span className="admin__item-name">
+                  <VerificationBadge kind={verificationOf(s)} size={12} />
+                  {s.name}
+                </span>
                 <span className="admin__item-date">/studio/{s.slug}</span>
               </button>
             </li>
@@ -215,6 +223,11 @@ function StudioDetail({ studio: s, onChanged, onDeleted }) {
           {published ? <Link to={`/studio/${s.slug}`}>/studio/{s.slug}</Link> : <>/studio/{s.slug}</>}
           {s.updated_at && <> · diperbarui {formatDateTime(s.updated_at)}</>}
           {s.source && <> · sumber: {s.source}</>}
+        </p>
+        <p className="review__meta review__verification">
+          <VerificationBadge kind={verificationOf(s)} size={14} decorative />
+          {t.verification[verificationOf(s)]} · {(s.like_count ?? 0).toLocaleString('id-ID')} suka ·{' '}
+          {(s.dislike_count ?? 0).toLocaleString('id-ID')} tidak suka
         </p>
       </header>
 

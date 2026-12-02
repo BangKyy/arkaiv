@@ -21,7 +21,11 @@ async function getClient() {
   return createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
 }
 
-/** Returns fresh studios, or null when Supabase is not configured or unreachable. */
+/**
+ * Returns the published studios as the admin has them, or null when Supabase is not
+ * configured or unreachable (the snapshot then stays). None published yet is an empty
+ * list, so the map stays empty rather than showing anything else.
+ */
 export async function refreshStudios({ timeoutMs = 6000 } = {}) {
   if (!hasSupabase) return null
   try {
@@ -32,11 +36,64 @@ export async function refreshStudios({ timeoutMs = 6000 } = {}) {
       .eq('status', 'published')
       .abortSignal(AbortSignal.timeout(timeoutMs))
     const { data, error } = await query
-    if (error || !data?.length) return null
+    if (error || !data) return null
     return data.map(rowToStudio).filter(isListable).sort(byName)
   } catch {
     return null
   }
+}
+
+const VISITOR_KEY = 'arkaiv-visitor'
+const REACTIONS_KEY = 'arkaiv-reactions'
+
+// Browser storage can be off (private windows, blocked site data); the page then works
+// without remembering, and a reaction just counts once per visit.
+const readStore = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback
+  } catch {
+    return fallback
+  }
+}
+const writeStore = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Not remembered; nothing else depends on it.
+  }
+}
+
+let visitorId
+/** A random id for this browser, so a visitor counts once per studio (08-reactions.sql). */
+function getVisitorId() {
+  visitorId ??= readStore(VISITOR_KEY, null)
+  if (!visitorId) {
+    visitorId = crypto.randomUUID()
+    writeStore(VISITOR_KEY, visitorId)
+  }
+  return visitorId
+}
+
+/** This browser's reaction to a studio: 'like', 'dislike' or null. */
+export const myReaction = (slug) => readStore(REACTIONS_KEY, {})[slug] ?? null
+
+/**
+ * Likes or dislikes a studio for this browser; `reaction` null takes it back. Returns the
+ * studio's new counts `{ likes, dislikes }`. Throws on failure.
+ */
+export async function reactToStudio(slug, reaction, { timeoutMs = 8000 } = {}) {
+  if (!hasSupabase) throw new Error('Supabase is not configured')
+  const client = await getClient()
+  const { data, error } = await client
+    .rpc('react_to_studio', { p_slug: slug, p_visitor: getVisitorId(), p_reaction: reaction })
+    .abortSignal(AbortSignal.timeout(timeoutMs))
+  if (error) throw error
+  const mine = readStore(REACTIONS_KEY, {})
+  if (reaction) mine[slug] = reaction
+  else delete mine[slug]
+  writeStore(REACTIONS_KEY, mine)
+  const counts = Array.isArray(data) ? data[0] : data
+  return { likes: counts.likes, dislikes: counts.dislikes }
 }
 
 const MEDIA_BUCKET = 'studio-media'
@@ -60,7 +117,7 @@ async function uploadSubmissionImage(client, image, folder, name) {
 
 /**
  * FR-13: queues a request in `submissions` (always pending, never read back; see
- * supabase/05-policies.sql). `kind` is 'new' | 'correction' | 'removal'. Images in the
+ * supabase/05-policies.sql). `kind` is 'new' | 'correction' | 'removal' | 'report'. Images in the
  * payload are uploaded first, into one folder per submission: `logo` and `cover` are
  * sent as `logo_url` / `cover_url`, and the images in `people`, `projects` and `photos`
  * rows are replaced by their URLs. Throws on failure.

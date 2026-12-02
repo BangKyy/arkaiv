@@ -27,8 +27,12 @@ for (const s of snapshot.studios) {
   const err = (msg) => errors.push(`${id}: ${msg}`)
   const warn = (msg) => warnings.push(`${id}: ${msg}`)
 
-  for (const f of ['name', 'slug', 'description', 'address', 'area', 'primaryCategory', 'status']) {
+  // A published studio needs its pin (area, category); description and address are optional.
+  for (const f of ['name', 'slug', 'area', 'primaryCategory', 'status']) {
     if (!s[f]) err(`missing required field "${f}"`)
+  }
+  for (const f of ['description', 'address']) {
+    if (!s[f]) warn(`no ${f}`)
   }
   if (s.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.slug)) err('slug must be lowercase, URL-safe')
   if (seenSlugs.has(s.slug)) err('duplicate slug')
@@ -59,7 +63,7 @@ for (const s of snapshot.studios) {
     if (area && !s.code.startsWith(`${area.code}-`)) err(`code ${s.code} does not match area ${area.code}`)
   } else warn('no studio code yet (area code + running number)')
 
-  if (!s.website && !s.instagram) err('needs a website or an Instagram handle')
+  if (!s.website && !s.instagram) warn('no website or Instagram handle')
   if (s.website && !/^https?:\/\//.test(s.website)) err('website must be a full URL')
   if (s.instagram && /[/\s]/.test(s.instagram)) err('store Instagram as a handle, not a URL')
 

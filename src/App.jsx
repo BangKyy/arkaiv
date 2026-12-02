@@ -55,6 +55,9 @@ export default function App() {
 
 function Shell() {
   const isExplore = Boolean(useMatch('/peta'))
+  // The admin dashboard has its own sidebar in place of the site header and footer.
+  const isAdmin = Boolean(useMatch('/admin'))
+  const site = !isExplore && !isAdmin
 
   return (
     <MotionConfig reducedMotion="user">
@@ -64,10 +67,10 @@ function Shell() {
           <a className="skip-link" href="#main">
             Lewati ke konten
           </a>
-          {isExplore ? <ExploreHeader /> : <GlobalHeader />}
-          <main id="main" className={isExplore ? 'main main--explore' : 'main main--page'}>
+          {isExplore ? <ExploreHeader /> : !isAdmin && <GlobalHeader />}
+          <main id="main" className={isExplore ? 'main main--explore' : isAdmin ? 'main main--admin' : 'main main--page'}>
             <Outlet />
-            {!isExplore && <GlobalFooter />}
+            {site && <GlobalFooter />}
           </main>
         </div>
       </DirectoryProvider>

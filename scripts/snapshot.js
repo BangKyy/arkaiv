@@ -21,8 +21,8 @@ try {
     .eq('status', 'published')
     .abortSignal(AbortSignal.timeout(15_000))
   if (error) throw error
+  // Exactly what the admin has published; none yet is an empty map, not the old snapshot.
   const studios = data.map(rowToStudio).filter(isListable).sort(byName)
-  if (!studios.length) throw new Error('no published studios returned')
   const out = { sample: false, generatedAt: new Date().toISOString().slice(0, 10), studios }
   await writeFile(new URL('../src/data/studios.json', import.meta.url), `${JSON.stringify(out, null, 2)}\n`)
   console.log(`snapshot: wrote ${studios.length} published studios`)

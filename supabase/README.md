@@ -16,10 +16,11 @@ storage bucket are upserted. When unsure, run the file again.
 | 5 | `05-policies.sql` | Row level security: what visitors and admins may read and write | 1–4 |
 | 6 | `06-functions.sql` | `save_studio()` and `review_submission()`, used by `/admin` | 1–4 |
 | 7 | `07-storage.sql` | `studio-media` bucket for uploaded images, and its policies | 4 |
+| 8 | `08-reactions.sql` | Likes and dislikes on studio pages: `studio_reactions` and `react_to_studio()` | 2, 4 |
 
 ## New project
 
-Run the seven files in order, 01 to 07. Then make yourself an admin (below).
+Run the eight files in order, 01 to 08. Then make yourself an admin (below).
 
 ## Make someone an admin
 
@@ -32,6 +33,18 @@ select id from auth.users where email = 'name@example.com'
 on conflict do nothing;
 ```
 
+## Import studios from Notion
+
+Export the Notion table as CSV with the columns to import visible, then:
+
+```sh
+node scripts/import-studios-csv.mjs "<export>.csv" > import.sql
+```
+
+Run `import.sql` in the SQL editor (after `02-studios.sql`). Every studio comes in as a
+draft; complete and publish them in `/admin`. The file holds contact details, so do not
+commit it. Running it again skips studios that already exist.
+
 ## Updates
 
 When the app needs a database change, the file it belongs in is updated here and the
@@ -39,6 +52,12 @@ change is listed below. Re-run just that file. Newest first.
 
 | Date | File to re-run | Change | Live project |
 |------|----------------|--------|--------------|
+| 2026-12-02 | `02-studios.sql` | only the name is required: description, address and website / Instagram are optional; publishing needs wilayah, coordinates and category | applied |
+| 2026-12-02 | `02-studios.sql` | drafts may lack description, address, wilayah, coordinates and category (`studios_publishable` requires them to publish); needed before importing the Notion list | applied |
+| 2026-12-02 | `02-studios.sql` | `verification` label, `like_count` / `dislike_count`; likes no longer change `updated_at` | applied |
+| 2026-12-02 | `03-submissions.sql` | submissions may be `report` (Laporkan button on studio pages) | applied |
+| 2026-12-02 | `06-functions.sql` | `save_studio()` saves the label; `review_submission()` handles reports | applied |
+| 2026-12-02 | `08-reactions.sql` | new file: likes and dislikes (run after 02) | applied |
 | 2026-11-30 | `02-studios.sql` | `approaches` column (Pendekatan & Proses as headline + text) | applied |
 | 2026-11-30 | `06-functions.sql` | `save_studio()` saves `approaches` and documentation `photos` | applied |
 

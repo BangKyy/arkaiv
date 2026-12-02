@@ -10,6 +10,9 @@ import { StatBox, StepBox } from '../components/LabeledBox'
 import SectionWaypoint from '../components/SectionWaypoint'
 import { ArchiveBadge, CategoryBadge, CodeBadge } from '../components/RegionalBadge'
 import StudioContact from '../components/StudioContact'
+import StudioFeedback from '../components/StudioFeedback'
+import VerificationBadge from '../components/VerificationBadge'
+import { verificationOf } from '../lib/verification'
 import { Tag, TagCategory } from '../components/Tags'
 import {
   ArrowUpRight,
@@ -19,12 +22,12 @@ import {
   Copy,
   FolderOpen,
   Heart,
-  Medal,
   SealCheck,
 } from '../components/icons'
 import { categoryName, getArea, googleMapsUrl, instagramUrl } from '../lib/catalog'
 import { formatDate, useMediaQuery, usePageMeta } from '../lib/hooks'
 import { track } from '../lib/analytics'
+import { REACTIONS } from '../lib/features'
 import { useIntro } from '../lib/intro'
 import { inView, riseGroup } from '../lib/motion'
 import NotFound from './NotFound'
@@ -129,6 +132,7 @@ function Hero({ studio }) {
   const compact = useMediaQuery(COMPACT_QUERY)
   const [contactOpen, setContactOpen] = useState(false)
   const outbound = (type) => () => track('outbound_click', { studio: studio.slug, type })
+  const verification = verificationOf(studio)
   const links = [
     studio.contact?.email && { type: 'email', label: t.profile.email, href: `mailto:${studio.contact.email}` },
     studio.instagram && { type: 'instagram', label: t.profile.instagram, href: instagramUrl(studio.instagram) },
@@ -143,12 +147,8 @@ function Hero({ studio }) {
         <div className="studio-page__inner">
           <div className="studio-hero__logo" data-intro="pop">
             <img src={studio.logo || placeholder} alt={studio.logo ? `Logo ${studio.name}` : ''} />
-            {/* Figma "Profiles", Category=Verified-ADGI: shown once ADGI has verified the entry. */}
-            {studio.lastVerified && (
-              <span className="studio-hero__medal" role="img" aria-label={t.profile.verifiedAdgi} title={t.profile.verifiedAdgi}>
-                <Medal weight="fill" aria-hidden="true" focusable="false" />
-              </span>
-            )}
+            {/* Figma "Profiles": the admin's label, in its own color and seal. */}
+            <VerificationBadge kind={verification} className="studio-hero__medal" />
           </div>
         </div>
       </div>
@@ -161,7 +161,8 @@ function Hero({ studio }) {
         </div>
 
         <div className="studio-hero__text">
-          {studio.lastVerified && (
+          {/* The date only backs a label that says verified. */}
+          {studio.lastVerified && (verification === 'adgi' || verification === 'admin') && (
             <p className="studio-hero__verified" data-intro="rise">
               <SealCheck weight="fill" size={24} aria-hidden="true" focusable="false" />
               {t.profile.lastVerified(formatDate(studio.lastVerified))}
@@ -173,6 +174,14 @@ function Hero({ studio }) {
           <p className="studio-hero__lede" data-intro="rise">
             {studio.description}
           </p>
+          {verification === 'danger' && (
+            <p className="studio-hero__danger" role="note" data-intro="rise">
+              <VerificationBadge kind="danger" size={20} decorative />
+              <span>
+                <strong>{t.verification.danger}.</strong> {t.profile.dangerNote}
+              </span>
+            </p>
+          )}
         </div>
 
         <div className="studio-hero__actions">
@@ -209,6 +218,8 @@ function Hero({ studio }) {
           </ul>
           <CopyLinkButton slug={studio.slug} size={compact ? 'md' : 'xl'} />
         </div>
+
+        <StudioFeedback studio={studio} />
       </div>
     </header>
   )
@@ -230,7 +241,8 @@ function Stats({ studio, portfolio }) {
   const stats = [
     { label: t.profile.statViews, icon: ChartLineUp, weight: 'bold', value: studio.views, note: t.profile.statViewsNote },
     { label: t.profile.statPortfolio, icon: FolderOpen, weight: 'fill', value: portfolio.length, note: t.profile.statPortfolioNote },
-    { label: t.profile.statLikes, icon: Heart, weight: 'fill', value: studio.likes, note: t.profile.statLikesNote },
+    // A dash ("Belum tersedia") until like / dislike is switched on (lib/features).
+    { label: t.profile.statLikes, icon: Heart, weight: 'fill', value: REACTIONS ? studio.likes : null, note: t.profile.statLikesNote },
   ]
   return (
     <section className="studio-page__inner studio-page__stats" aria-labelledby="sec-stats">

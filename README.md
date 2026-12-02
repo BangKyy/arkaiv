@@ -57,8 +57,10 @@ public/.htaccess          Apache rewrites, compression, cache headers
 
 ## Before launch
 
+- MVP: switch on like / dislike on studio pages (`REACTIONS` in `src/lib/features.js`). It
+  is built and its database side (`supabase/08-reactions.sql`) is live; only the switch is off.
 - Replace `surabaya-wilayah.geo.json` with licensed official boundaries (PRD section 13).
-- Replace the sample studios with verified records; `npm run check-data` enforces the rules.
+- Publish the studios in `/admin`; the map shows only published ones. `npm run check-data` enforces the rules.
 - Replace the 12 placeholder accent colors in `src/lib/colors.js` with the deck's values.
 - Swap the Phosphor stand-ins in `src/components/icons.jsx` for the deck's category icons.
 - Set `VITE_SITE_URL` (canonical URLs, share tags, sitemap) and `VITE_SUBMISSION_FORM_URL`.

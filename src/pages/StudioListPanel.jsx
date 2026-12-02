@@ -20,7 +20,7 @@ const collator = new Intl.Collator('id', { sensitivity: 'base', numeric: true })
  * selected on the map or in the list, with a way back to the list.
  */
 export default function StudioListPanel() {
-  const { visible, clearFilters, bySlug, selectedSlug } = useDirectory()
+  const { studios, visible, clearFilters, bySlug, selectedSlug } = useDirectory()
   const [desc, setDesc] = useState(false)
   // Set when a list card opens the profile, so focus follows into it.
   const focusProfile = useRef(false)
@@ -62,7 +62,12 @@ export default function StudioListPanel() {
           </header>
 
           <div className="sidebar__body">
-            {sorted.length === 0 ? (
+            {/* Nothing published yet is not a filter problem, so it offers no "Hapus filter". */}
+            {studios.length === 0 ? (
+              <div className="empty-state" role="status">
+                <p>{t.list.none}</p>
+              </div>
+            ) : sorted.length === 0 ? (
               <div className="empty-state" role="status">
                 <p>{t.list.empty}</p>
                 <Button variant="outlined" size="sm" onClick={clearFilters}>

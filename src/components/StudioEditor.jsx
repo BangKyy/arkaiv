@@ -2,6 +2,8 @@ import { useState } from 'react'
 import Button from './Button'
 import ListEditor from './ListEditor'
 import RegionSelect from './RegionSelect'
+import VerificationBadge from './VerificationBadge'
+import { VERIFICATIONS } from '../lib/verification'
 import { TagCategory } from './Tags'
 import { TextArea, TextField } from './Fields'
 import { ArrowUpRight, EnvelopeSimple, InstagramLogo, WhatsappLogo } from './icons'
@@ -84,12 +86,14 @@ function validate(v, { isNew, takenSlugs }) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.slug)) errors.slug = 'Gunakan huruf kecil, angka, dan tanda hubung.'
     else if (takenSlugs?.has(v.slug)) errors.slug = 'Slug ini sudah dipakai studio lain.'
   }
-  if (!v.description.trim()) errors.description = 'Deskripsi wajib diisi (tampil di peta dan profil).'
-  if (!v.address.trim()) errors.address = 'Alamat wajib diisi.'
-  if (!v.area) errors.area = 'Pilih wilayah studio.'
-  if (!parseCoords(v.coords)) errors.coords = 'Tulis koordinat sebagai "lintang, bujur", mis. -7.2575, 112.7521.'
-  if (!v.website.trim() && !v.instagram.trim()) errors.website = 'Isi website atau Instagram (min salah satu).'
-  if (!v.categories.length) errors.categories = 'Pilih minimal satu kategori.'
+  // Only the name is always required. Publishing needs the map's pin (wilayah, coordinates,
+  // category), as studios_publishable in 02-studios.sql does; everything else is optional.
+  const publishing = v.status === 'published'
+  if (publishing && !v.area) errors.area = 'Pilih wilayah studio sebelum terbit.'
+  if ((publishing || v.coords.trim()) && !parseCoords(v.coords)) {
+    errors.coords = 'Tulis koordinat sebagai "lintang, bujur", mis. -7.2575, 112.7521.'
+  }
+  if (publishing && !v.categories.length) errors.categories = 'Pilih minimal satu kategori sebelum terbit.'
   const founded = v.founded_year.trim()
   if (founded && !(/^\d{4}$/.test(founded) && founded >= 1900 && founded <= 2100)) {
     errors.founded_year = 'Tulis tahun empat angka, mis. 2011.'
@@ -141,6 +145,7 @@ export default function StudioEditor({
     instagram: initial.instagram ?? '',
     categories: (initial.categories ?? []).slice(0, MAX_CATEGORIES),
     status: !initial.status || initial.status === 'published' ? 'published' : 'draft',
+    verification: initial.verification ?? 'unverified',
     // Studio page content (Figma "Pages/Detailed Studio").
     about: initial.about ?? '',
     founded_year: initial.founded_year ? String(initial.founded_year) : '',
@@ -206,15 +211,17 @@ export default function StudioEditor({
       studio: {
         slug: v.slug,
         name: v.name,
-        description: v.description,
-        primary_category: v.categories[0],
-        address: v.address,
-        area: v.area,
-        lat: coords.lat,
-        lng: coords.lng,
+        // Left empty on a draft, these are stored as null so publishing still asks for them.
+        description: v.description || null,
+        primary_category: v.categories[0] ?? null,
+        address: v.address || null,
+        area: v.area || null,
+        lat: coords?.lat ?? null,
+        lng: coords?.lng ?? null,
         website: normalizeUrl(v.website.trim()),
         instagram: normalizeHandle(v.instagram.trim()),
         status: v.status,
+        verification: v.verification,
         about: v.about.trim(),
         founded_year: founded ? Number(founded) : null,
         studio_type: v.studio_type.trim(),
@@ -253,7 +260,13 @@ export default function StudioEditor({
   return (
     <form className="register-form studio-editor" noValidate onSubmit={handleSubmit}>
       <div className="register-form__row">
-        <TextField label="Nama studio*" value={values.name} onChange={set('name')} error={errors.name} />
+        <TextField
+          label="Nama studio*"
+          value={values.name}
+          onChange={set('name')}
+          error={errors.name}
+          hint="Hanya nama yang wajib. Wilayah, koordinat, dan kategori (tanda †) wajib saat terbit."
+        />
         <TextField
           label="Slug (URL profil)*"
           value={values.slug}
@@ -268,19 +281,19 @@ export default function StudioEditor({
         />
       </div>
       <TextArea
-        label="Deskripsi*"
+        label="Deskripsi"
         value={values.description}
         onChange={set('description')}
         maxLength={DESCRIPTION_MAX}
         error={errors.description}
         hint={`${values.description.length}/${DESCRIPTION_MAX} karakter`}
       />
-      <TextField label="Alamat jalan*" value={values.address} onChange={set('address')} error={errors.address} />
+      <TextField label="Alamat jalan" value={values.address} onChange={set('address')} />
       <div className="register-form__row">
-        <RegionSelect label="Wilayah*" value={values.area} onChange={set('area')} error={errors.area} />
+        <RegionSelect label="Wilayah†" value={values.area} onChange={set('area')} error={errors.area} />
         <div className="studio-editor__coords">
           <TextField
-            label="Koordinat (lintang, bujur)*"
+            label="Koordinat (lintang, bujur)†"
             value={values.coords}
             onChange={set('coords')}
             placeholder="-7.2575, 112.7521"
@@ -295,13 +308,7 @@ export default function StudioEditor({
         </div>
       </div>
       <div className="register-form__row">
-        <TextField
-          label="Website"
-          value={values.website}
-          onChange={set('website')}
-          placeholder="https://studio.com"
-          error={errors.website}
-        />
+        <TextField label="Website" value={values.website} onChange={set('website')} placeholder="https://studio.com" />
         <TextField
           label="Instagram"
           icon={InstagramLogo}
@@ -311,7 +318,7 @@ export default function StudioEditor({
         />
       </div>
       <fieldset className="register-form__categories">
-        <legend className="field__label">Kategori, maksimal {MAX_CATEGORIES}* (yang pertama dipilih jadi kategori utama)</legend>
+        <legend className="field__label">Kategori, maksimal {MAX_CATEGORIES}† (yang pertama dipilih jadi kategori utama)</legend>
         <div className="register-form__tags">
           {categories.map((c) => {
             const on = values.categories.includes(c.id)
@@ -474,6 +481,29 @@ export default function StudioEditor({
           placeholder={'Senin - Jumat\n09.00 WIB - 16.00 WIB'}
           hint="Setiap baris tampil di barisnya sendiri."
         />
+      </fieldset>
+      <fieldset className="choice choice--row studio-editor__verification">
+        <legend className="choice__legend">Label verifikasi</legend>
+        <p className="studio-editor__group-hint">
+          Tampil di logo studio. Bermasalah juga memberi peringatan di halaman studio.
+        </p>
+        <div className="choice__options">
+          {VERIFICATIONS.map((o) => (
+            <label key={o.value} className="choice__option">
+              <input
+                type="radio"
+                name="studio-verification"
+                value={o.value}
+                checked={values.verification === o.value}
+                onChange={() => setValues((v) => ({ ...v, verification: o.value }))}
+              />
+              <span className="btn btn--sm choice__btn">
+                <VerificationBadge kind={o.value} size={12} decorative />
+                {o.label}
+              </span>
+            </label>
+          ))}
+        </div>
       </fieldset>
       <fieldset className="choice choice--row">
         <legend className="choice__legend">{statusLabel}</legend>

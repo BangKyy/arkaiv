@@ -49,6 +49,8 @@ begin
   -- Studio page fields (Figma "Pages/Detailed Studio"): empty text is stored as null,
   -- lists that are not JSON arrays as empty ones.
   update public.studios s set
+    verification     = case when p_studio ? 'verification'
+                            then coalesce(nullif(p_studio->>'verification', ''), s.verification) else s.verification end,
     about            = case when p_studio ? 'about' then nullif(btrim(p_studio->>'about'), '') else s.about end,
     founded_year     = case when p_studio ? 'founded_year'
                             then nullif(p_studio->>'founded_year', '')::smallint else s.founded_year end,
@@ -108,6 +110,8 @@ grant execute on function public.save_studio(uuid, jsonb, text[], text) to authe
 --   new:        p_studio holds the full record (admin fills slug, coordinates, ...)
 --   correction: p_studio_id + p_studio; the editable columns are overwritten
 --   removal:    p_studio_id; p_studio->>'removal' is 'unpublish' (default, back to draft) or 'delete'
+--   report:     p_studio_id; p_studio->>'verification' (e.g. 'danger') relabels the studio,
+--               otherwise approving only records that the report was followed up
 create or replace function public.review_submission(
   p_id         uuid,
   p_decision   text,
@@ -141,6 +145,13 @@ begin
       raise exception 'Choose the studio this request is about';
     elsif sub.kind = 'correction' then
       perform public.save_studio(target, p_studio, p_categories);
+    elsif sub.kind = 'report' then
+      if coalesce(p_studio->>'verification', '') <> '' then
+        update public.studios set verification = p_studio->>'verification' where id = target;
+      else
+        perform 1 from public.studios where id = target;
+      end if;
+      if not found then raise exception 'Studio not found'; end if;
     elsif coalesce(p_studio->>'removal', 'unpublish') = 'delete' then
       delete from public.studios where id = target;
       if not found then raise exception 'Studio not found'; end if;

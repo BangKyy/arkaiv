@@ -9,10 +9,16 @@ create table if not exists public.categories (
 );
 
 insert into public.categories (id, name, icon, sort) values
-  ('branding', 'Branding', 'branding', 1),
-  ('editorial', 'Editorial', 'editorial', 2),
+  ('branding', 'Branding', 'illustration', 1),
+  ('editorial', 'Editorial', 'branding', 2),
   ('motion', 'Motion & Animation', 'motion', 3),
-  ('advertising', 'Advertising', 'advertising', 4),
-  ('illustration', 'Illustration', 'illustration', 5),
-  ('uiux', 'UI/UX', 'uiux', 6)
+  ('illustration', 'Illustration', 'editorial', 4),
+  ('uiux', 'UI/UX', 'uiux', 5)
 on conflict (id) do nothing;
+
+-- Changed later (2026-12-03): the icons of Branding, Editorial and Illustration were
+-- swapped round, and Advertising is gone (02-studios.sql moves its studios off it).
+update public.categories set icon = 'illustration' where id = 'branding';
+update public.categories set icon = 'branding' where id = 'editorial';
+update public.categories set icon = 'editorial', sort = 4 where id = 'illustration';
+update public.categories set sort = 5 where id = 'uiux';

@@ -67,7 +67,7 @@ export function StatBox({ label, icon: Icon, weight = 'regular', value, children
 
 // The order of the Figma "Cara membaca kode" legend, read down each column; the
 // one-column layout (tablet, phone) lists them in this order too.
-const CATEGORY_ORDER = ['branding', 'motion', 'illustration', 'editorial', 'advertising', 'uiux']
+const CATEGORY_ORDER = ['branding', 'motion', 'illustration', 'editorial', 'uiux']
 const legendCategories = [...categories].sort(
   (a, b) => CATEGORY_ORDER.indexOf(a.id) - CATEGORY_ORDER.indexOf(b.id),
 )

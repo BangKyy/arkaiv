@@ -9,7 +9,6 @@ const INITIALS = {
   motion: 'MO',
   illustration: 'IL',
   editorial: 'ED',
-  advertising: 'AD',
   uiux: 'UX',
 }
 

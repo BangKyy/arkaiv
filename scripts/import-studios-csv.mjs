@@ -58,7 +58,6 @@ const CATEGORIES = {
   'Motion / 3D': { id: 'motion' },
   'UI/UX': { id: 'uiux' },
   'Web Design / Dev': { id: 'uiux', keep: true },
-  'Social Media / Content': { id: 'advertising', keep: true },
 }
 const MAX_CATEGORIES = 3
 

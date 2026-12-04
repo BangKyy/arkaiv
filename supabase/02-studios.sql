@@ -92,3 +92,24 @@ end $$;
 drop trigger if exists studios_touch on public.studios;
 create trigger studios_touch before update on public.studios
   for each row execute function public.touch_updated_at();
+
+-- Removed later (2026-12-03): the Advertising category. Its studios keep their other
+-- categories: the first of them (in the categories' order) becomes the primary one, and a
+-- draft with no other category is left without one. Start Friday Asia, a brand consultant
+-- that is published with Advertising only, becomes Branding so it stays on the map.
+update public.studios set primary_category = 'branding'
+where slug = 'start-friday-asia' and primary_category = 'advertising';
+
+update public.studios s set primary_category = (
+  select sc.category_id from public.studio_categories sc
+  join public.categories c on c.id = sc.category_id
+  where sc.studio_id = s.id and sc.category_id <> 'advertising'
+  order by c.sort limit 1
+)
+where s.primary_category = 'advertising';
+
+-- The primary category is not repeated in studio_categories.
+delete from public.studio_categories sc using public.studios s
+where s.id = sc.studio_id and (sc.category_id = s.primary_category or sc.category_id = 'advertising');
+
+delete from public.categories where id = 'advertising';

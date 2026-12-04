@@ -9,7 +9,7 @@ storage bucket are upserted. When unsure, run the file again.
 
 | # | File | What it sets up | Needs |
 |---|------|-----------------|-------|
-| 1 | `01-categories.sql` | `categories` table and the six categories | — |
+| 1 | `01-categories.sql` | `categories` table and the five categories | — |
 | 2 | `02-studios.sql` | `studios` table, `studio_categories`, the `updated_at` trigger | 1 |
 | 3 | `03-submissions.sql` | `submissions` table (the review queue) | 2 |
 | 4 | `04-admins.sql` | `admins` table and `is_admin()` | — |
@@ -52,6 +52,8 @@ change is listed below. Re-run just that file. Newest first.
 
 | Date | File to re-run | Change | Live project |
 |------|----------------|--------|--------------|
+| 2026-12-03 | `01-categories.sql` | icons swapped: Branding shows the illustration icon, Editorial the branding icon, Illustration the editorial icon | applied |
+| 2026-12-03 | `02-studios.sql` | Advertising category removed; its studios move to their next category (Start Friday Asia to Branding) | applied |
 | 2026-12-02 | `02-studios.sql` | only the name is required: description, address and website / Instagram are optional; publishing needs wilayah, coordinates and category | applied |
 | 2026-12-02 | `02-studios.sql` | drafts may lack description, address, wilayah, coordinates and category (`studios_publishable` requires them to publish); needed before importing the Notion list | applied |
 | 2026-12-02 | `02-studios.sql` | `verification` label, `like_count` / `dislike_count`; likes no longer change `updated_at` | applied |

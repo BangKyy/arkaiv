@@ -1,5 +1,1013 @@
 {
   "sample": false,
-  "generatedAt": "2026-12-02",
-  "studios": []
+  "generatedAt": "2026-12-03",
+  "studios": [
+    {
+      "slug": "akronim",
+      "code": "",
+      "name": "Akronim",
+      "description": "",
+      "about": "",
+      "founded": 2016,
+      "type": "",
+      "categories": [
+        "branding",
+        "illustration",
+        "motion"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design"
+      ],
+      "address": "Jl. Raya Kendangsari No. 51, Surabaya 60292",
+      "area": "timur",
+      "lat": -7.324314,
+      "lng": 112.745084,
+      "website": "https://studioakronim.com/",
+      "instagram": "studioakronim",
+      "contact": {
+        "email": "halo@studioakronim.com",
+        "phone": "",
+        "whatsapp": "6285731070413"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Adji Herdanto",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [
+        {
+          "url": "https://drive.google.com/file/d/1wnLecN4e736hXrf0ty6MiZdIRtoGUvMc/view?usp=drive_link",
+          "title": "Company Profile / Portofolio"
+        }
+      ],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "avond-studio-alter-design-lab",
+      "code": "",
+      "name": "Avond Studio / Alter Design Lab",
+      "description": "",
+      "about": "",
+      "founded": 2022,
+      "type": "",
+      "categories": [
+        "branding"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content"
+      ],
+      "address": "Ruko Rungkut Megah Raya B-29, Kali Rungkut, Kec. Rungkut, Surabaya 60293",
+      "area": "timur",
+      "lat": -7.312182,
+      "lng": 112.769682,
+      "website": "https://avondstudio.com/",
+      "instagram": "avondstudio",
+      "contact": {
+        "email": "avondstudio@gmail.com",
+        "phone": "",
+        "whatsapp": "6285100100567"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Felani Jhuangger",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "bottega-harper",
+      "code": "",
+      "name": "Bottega Harper",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "illustration"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [],
+      "address": "",
+      "area": "timur",
+      "lat": -7.29150762225857,
+      "lng": 112.766251760888,
+      "website": "",
+      "instagram": "bottegaharper",
+      "contact": {
+        "email": "hello@monandharper.com",
+        "phone": "",
+        "whatsapp": "6285186866946"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "brandworks",
+      "code": "",
+      "name": "Brandworks",
+      "description": "",
+      "about": "",
+      "founded": 2020,
+      "type": "",
+      "categories": [
+        "uiux"
+      ],
+      "primaryCategory": "uiux",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content",
+        "Web Design / Dev"
+      ],
+      "address": "SOHO Graha Natura DS-21, Lontar, Sambikerep, Surabaya 60228",
+      "area": "barat",
+      "lat": -7.277006,
+      "lng": 112.663455,
+      "website": "https://brandworks.co.id/",
+      "instagram": "brandworksgroup",
+      "contact": {
+        "email": "hello@brandworks.co.id",
+        "phone": "",
+        "whatsapp": "62818588118"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Evi Pringgodigdo",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [
+        {
+          "url": "http://be.net/brandworks",
+          "title": "Company Profile / Portofolio"
+        }
+      ],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "butawarna-design",
+      "code": "",
+      "name": "Butawarna Design",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "illustration"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design"
+      ],
+      "address": "Jalan Doktor Cipto, Surabaya",
+      "area": "pusat",
+      "lat": -7.28138906181953,
+      "lng": 112.73876423628,
+      "website": "https://butawarna.net/",
+      "instagram": "butawarnadesign",
+      "contact": {
+        "email": "kata@butawarna.in",
+        "phone": "",
+        "whatsapp": "6281331515007"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Andriew Budiman",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "c-c-studio",
+      "code": "",
+      "name": "C+C&Co Studio",
+      "description": "Elevating Brands Through Integrated Creative Solutions",
+      "about": "C+C&Co adalah multi-disciplinary design agency yang berbasis di Singapura dan memiliki kantor di Surabaya. Studio ini beroperasi melalui C+C Communication Designs di Singapura dan CV C PLUS C Desain Komunikasi di Indonesia. C+C&Co berdiri pada 2012 dan saat ini mengembangkan layanan yang mencakup design, branding, art direction, design intelligence, creative strategy, content creation, photography, image making, hingga integrated marketing campaign",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "motion"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Design",
+        "Branding",
+        "Art Direction",
+        "Design Intelligence",
+        "Creative Strategy",
+        "Content Creation",
+        "Photography",
+        "Image Making",
+        "Integrated Marketing Campaign"
+      ],
+      "address": "Embong Kaliasin, Genteng, Surabaya, Jawa Timur 60271",
+      "area": "pusat",
+      "lat": -7.26595493975079,
+      "lng": 112.743976425303,
+      "website": "https://www.cc-co.co/",
+      "instagram": "cpluscandco",
+      "contact": {
+        "email": "contact@cc-co.co",
+        "phone": "+62 812 2844 9002",
+        "whatsapp": "6281228449002"
+      },
+      "hours": "Monday - Friday\n9.30am - 6.30pm",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Charles Rezandi",
+          "role": "Co-Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "Integrated Creative Solutions",
+      "process": [
+        "Research → Strategy → Creative Development → Design → Production → Implementation → Evaluation"
+      ],
+      "projects": [
+        {
+          "url": "https://www.cc-co.co/creation-brandexperienceanddevelopment-innocanvas",
+          "year": 2025,
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcwWToLCRNOg-3YPqriX1wOYK8RrozxYYaaWWMOFrDZw&s=10",
+          "title": "Centre for Healthcare Innovation: InnoCanvas",
+          "category": "editorial",
+          "description": "The Centre for Healthcare Innovation (CHI) InnoCanvas Space is a communal space by Tan Tock Seng Hospital for users to sketch ideas and experience future innovations in the healthcare system. In this space, visitors are invited to put themselves in the shoes of patients and go through journey from hospital to community."
+        }
+      ],
+      "photos": [
+        {
+          "alt": "View the Innocanvas setup at Tan Tock Seng Hospital from behind the scenes. On an entire floor, we built up a free co-working space decoration.",
+          "src": "https://www.instagram.com/p/Cxe1J6FrlRi/",
+          "tag": "Process"
+        }
+      ],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "fanrong-creative",
+      "code": "",
+      "name": "Fanrong Creative",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design"
+      ],
+      "address": "Manyar Jaya XI No. 9, Menur Pumpungan, Kec. Sukolilo, Surabaya",
+      "area": "timur",
+      "lat": -7.29612,
+      "lng": 112.771785,
+      "website": "https://fanrongcreative.com/",
+      "instagram": "fanrong_creative",
+      "contact": {
+        "email": "madebyfanrong@gmail.com",
+        "phone": "",
+        "whatsapp": "6285730265328"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Adiel Andreas",
+          "role": "CEO"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [
+        {
+          "url": "https://fanrongcreative.com/projects",
+          "title": "Company Profile / Portofolio"
+        }
+      ],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "foremost-collective",
+      "code": "",
+      "name": "Foremost Collective",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "uiux"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Social Media / Content",
+        "Web Design / Dev"
+      ],
+      "address": "Jl. Satelit Indah III No. KN-18A, Tanjungsari, Kec. Sukomanunggal, Surabaya 60187",
+      "area": "barat",
+      "lat": -7.265244,
+      "lng": 112.691845,
+      "website": "https://foremost.id/",
+      "instagram": "foremost.collective",
+      "contact": {
+        "email": "hi.foremost@gmail.com",
+        "phone": "",
+        "whatsapp": "628974979518"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Jefferson Robert",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "ideologie",
+      "code": "",
+      "name": "Ideologie",
+      "description": "",
+      "about": "",
+      "founded": 2008,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "motion"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Packaging"
+      ],
+      "address": "Jalan Waterfront, Surabaya, Jawa Timur",
+      "area": "barat",
+      "lat": -7.28339581325809,
+      "lng": 112.625770815376,
+      "website": "",
+      "instagram": "ideo.logie",
+      "contact": {
+        "email": "ideologie.id@gmail.com",
+        "phone": "",
+        "whatsapp": "6281232500520"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Inggrid Wenas",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "kontenu",
+      "code": "",
+      "name": "Kontenu",
+      "description": "",
+      "about": "",
+      "founded": 2017,
+      "type": "",
+      "categories": [
+        "branding"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Architecture / Interior",
+        "Graphic Design",
+        "Social Media / Content"
+      ],
+      "address": "Jl. Raya Lidah Wetan No. 18, Surabaya",
+      "area": "barat",
+      "lat": -7.307461,
+      "lng": 112.667968,
+      "website": "https://kontenudesignstudio.com/",
+      "instagram": "kontenu",
+      "contact": {
+        "email": "hello@kontenudesignstudio.com",
+        "phone": "",
+        "whatsapp": "6281131868880"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Anette Firmawan Panghegar",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "kopf",
+      "code": "",
+      "name": "Kopf",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content"
+      ],
+      "address": "Nirwana Regency NR 781, Surabaya",
+      "area": "timur",
+      "lat": -7.314591,
+      "lng": 112.786033,
+      "website": "https://www.hellokopf.com/",
+      "instagram": "hellokopf",
+      "contact": {
+        "email": "hellokopf@gmail.com",
+        "phone": "",
+        "whatsapp": "6281249792921"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Alice Esmeralda",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [
+        {
+          "url": "https://www.hellokopf.com/works",
+          "title": "Company Profile / Portofolio"
+        }
+      ],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "mahardhika-brand",
+      "code": "",
+      "name": "Mahardhika Brand",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content"
+      ],
+      "address": "Jl. Dr. Ir. H. Soekarno No. 256, Medokan Semampir, Surabaya 60119",
+      "area": "timur",
+      "lat": -7.309402,
+      "lng": 112.780442,
+      "website": "https://mahardhikabrand.com/",
+      "instagram": "mahardhikabrand",
+      "contact": {
+        "email": "hello@mahardhikabrand.com",
+        "phone": "",
+        "whatsapp": "6281230196330"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Ronald Mahardhika",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "miazaki-brand-consultant",
+      "code": "",
+      "name": "Miazaki Brand Consultant",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "motion"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [],
+      "address": "Jl.Gresik, Surabaya",
+      "area": "utara",
+      "lat": -7.23133565373314,
+      "lng": 112.716707638128,
+      "website": "https://miazaki.id/",
+      "instagram": "miazakii",
+      "contact": {
+        "email": "reno.miazaki@gmail.com",
+        "phone": "",
+        "whatsapp": "628979741628"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Reno Bahelwan Miazaki",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "middleform-branding-studio",
+      "code": "",
+      "name": "Middleform Branding Studio",
+      "description": "",
+      "about": "",
+      "founded": 2019,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content"
+      ],
+      "address": "Jl. Raya Manyar, Surabaya",
+      "area": "timur",
+      "lat": -7.29367935649907,
+      "lng": 112.762439984157,
+      "website": "https://marudesign.net/",
+      "instagram": "marudesign_id",
+      "contact": {
+        "email": "middleformdesign@gmail.com",
+        "phone": "",
+        "whatsapp": "6282244587378"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Marvin Ade Santoso",
+          "role": "Business Director"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "plusone-creative-laboratory",
+      "code": "",
+      "name": "Plusone Creative Laboratory",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "motion"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [],
+      "address": "Jl. Rungkut Mapan, Surabaya",
+      "area": "timur",
+      "lat": -7.33229738889085,
+      "lng": 112.775254941212,
+      "website": "https://www.plvsone.com/",
+      "instagram": "plvsone_",
+      "contact": {
+        "email": "plusonejkt@gmail.com",
+        "phone": "",
+        "whatsapp": "628979741628"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Ihram Ibrahim",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [
+        {
+          "url": "https://indd.adobe.com/view/ba625e2e-43fb-4be7-8a5d-451d20206b1f",
+          "title": "Company Profile / Portofolio"
+        }
+      ],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "sciencewerk",
+      "code": "",
+      "name": "Sciencewerk",
+      "description": "",
+      "about": "",
+      "founded": 2011,
+      "type": "",
+      "categories": [
+        "illustration",
+        "motion"
+      ],
+      "primaryCategory": "illustration",
+      "specialties": [
+        "Graphic Design",
+        "Packaging"
+      ],
+      "address": "Sukomanunggal Jaya BB33, Surabaya",
+      "area": "barat",
+      "lat": -7.271679,
+      "lng": 112.699937,
+      "website": "https://sciencewerk.net/",
+      "instagram": "sciencewerk",
+      "contact": {
+        "email": "design@sciencewerk.net",
+        "phone": "",
+        "whatsapp": "62811305259"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Danis Sie",
+          "role": "Design Director"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [
+        {
+          "url": "http://be.net/sciencewerk",
+          "title": "Company Profile / Portofolio"
+        }
+      ],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "start-friday-asia",
+      "code": "",
+      "name": "Start Friday Asia",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content"
+      ],
+      "address": "Jl. Royal Paka, Gunung Anyar, Surabaya",
+      "area": "timur",
+      "lat": -7.3346281,
+      "lng": 112.7942618,
+      "website": "https://www.startfriday.asia/",
+      "instagram": "startfriday.asia",
+      "contact": {
+        "email": "info@startfriday.co.id",
+        "phone": "",
+        "whatsapp": "6282230001070"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Rian Kurniawan",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "unverified",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-02",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "studio-vanadium",
+      "code": "",
+      "name": "Studio Vanadium",
+      "description": "",
+      "about": "",
+      "founded": null,
+      "type": "",
+      "categories": [
+        "branding",
+        "editorial",
+        "illustration"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [],
+      "address": "Jl. Saronojiwo, Surabaya 60299",
+      "area": "timur",
+      "lat": -7.311622,
+      "lng": 112.758524,
+      "website": "https://studiovanadium.com/",
+      "instagram": "studiovanadium",
+      "contact": {
+        "email": "halo@studiovanadium.com",
+        "phone": "",
+        "whatsapp": "6281330910648"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Luqman Ibnu Rusyd",
+          "role": "Co-Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    },
+    {
+      "slug": "visualcast-designology",
+      "code": "",
+      "name": "VisualCast Designology",
+      "description": "",
+      "about": "",
+      "founded": 2006,
+      "type": "",
+      "categories": [
+        "branding",
+        "uiux"
+      ],
+      "primaryCategory": "branding",
+      "specialties": [
+        "Graphic Design",
+        "Social Media / Content",
+        "Web Design / Dev"
+      ],
+      "address": "Jl. Pattimura, Surabaya",
+      "area": "barat",
+      "lat": -7.27565547759485,
+      "lng": 112.6955073958,
+      "website": "https://visual-cast.com/",
+      "instagram": "visualcast",
+      "contact": {
+        "email": "mail@visual-cast.com",
+        "phone": "",
+        "whatsapp": "628113528000"
+      },
+      "hours": "",
+      "accent": "",
+      "logo": null,
+      "cover": null,
+      "people": [
+        {
+          "name": "Alvin Raditya Sutopo",
+          "role": "Founder"
+        }
+      ],
+      "approaches": [],
+      "approach": "",
+      "process": [],
+      "projects": [],
+      "photos": [],
+      "status": "published",
+      "verification": "adgi",
+      "source": "Notion: Studio Desain Surabaya",
+      "lastVerified": "2026-12-03",
+      "views": null,
+      "likes": 0,
+      "dislikes": 0
+    }
+  ]
 }

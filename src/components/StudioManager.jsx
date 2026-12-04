@@ -226,7 +226,8 @@ function StudioDetail({ studio: s, onChanged, onDeleted }) {
         </p>
         <p className="review__meta review__verification">
           <VerificationBadge kind={verificationOf(s)} size={14} decorative />
-          {t.verification[verificationOf(s)]} · {(s.like_count ?? 0).toLocaleString('id-ID')} suka ·{' '}
+          {t.verification[verificationOf(s)]} · {(s.view_count ?? 0).toLocaleString('id-ID')} kunjungan ·{' '}
+          {(s.like_count ?? 0).toLocaleString('id-ID')} suka ·{' '}
           {(s.dislike_count ?? 0).toLocaleString('id-ID')} tidak suka
         </p>
       </header>

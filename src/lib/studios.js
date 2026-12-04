@@ -96,6 +96,23 @@ export async function reactToStudio(slug, reaction, { timeoutMs = 8000 } = {}) {
   return { likes: counts.likes, dislikes: counts.dislikes }
 }
 
+/**
+ * Counts this browser's visit to a studio's profile, once a day (09-views.sql). Returns
+ * the studio's visit count, or null when it could not be recorded; never throws.
+ */
+export async function recordProfileView(slug, { timeoutMs = 8000 } = {}) {
+  if (!hasSupabase) return null
+  try {
+    const client = await getClient()
+    const { data, error } = await client
+      .rpc('record_profile_view', { p_slug: slug, p_visitor: getVisitorId() })
+      .abortSignal(AbortSignal.timeout(timeoutMs))
+    return error || !Number.isFinite(data) ? null : data
+  } catch {
+    return null
+  }
+}
+
 const MEDIA_BUCKET = 'studio-media'
 const IMAGE_KEYS = { logo: 'logo_url', cover: 'cover_url' }
 // Lists whose rows carry an image: list key -> [image key, file name prefix].

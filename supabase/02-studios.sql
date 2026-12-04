@@ -39,7 +39,8 @@ create table if not exists public.studios (
   verification      text not null default 'unverified' check (verification in ('adgi', 'admin', 'unverified', 'danger')),
   like_count        integer not null default 0,    -- kept by react_to_studio() (08-reactions.sql)
   dislike_count     integer not null default 0,
-  source            text not null,                 -- where the record came from (internal)
+  view_count        integer not null default 0,    -- kept by record_profile_view() (09-views.sql)
+  source           text not null,                 -- where the record came from (internal)
   last_verified     date,                          -- internal; shown on profiles
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now()
@@ -53,6 +54,9 @@ alter table public.studios add column if not exists verification text not null d
   check (verification in ('adgi', 'admin', 'unverified', 'danger'));
 alter table public.studios add column if not exists like_count integer not null default 0;
 alter table public.studios add column if not exists dislike_count integer not null default 0;
+
+-- Added later (2026-12-04): profile visit count.
+alter table public.studios add column if not exists view_count integer not null default 0;
 
 -- Added later (2026-12-02): drafts may be incomplete; publishing needs only the map's pin
 -- (area, coordinates, primary category). Description, address and website / Instagram are
@@ -78,12 +82,12 @@ create table if not exists public.studio_categories (
   primary key (studio_id, category_id)
 );
 
--- A like or dislike is not an edit, so it leaves updated_at alone.
+-- A like, dislike or visit is not an edit, so it leaves updated_at alone.
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if to_jsonb(new) - array['like_count', 'dislike_count', 'updated_at']
-     is distinct from to_jsonb(old) - array['like_count', 'dislike_count', 'updated_at'] then
+  if to_jsonb(new) - array['like_count', 'dislike_count', 'view_count', 'updated_at']
+     is distinct from to_jsonb(old) - array['like_count', 'dislike_count', 'view_count', 'updated_at'] then
     new.updated_at = now();
   end if;
   return new;

@@ -43,8 +43,8 @@ export function rowToStudio(row) {
     verification: row.verification ?? 'unverified',
     source: row.source ?? '',
     lastVerified: row.last_verified ?? '',
-    // Counts for the profile's "Analisis" boxes and the map list's rate tags. There is no
-    // view count yet, so the profile shows a dash for it; likes come from 08-reactions.sql.
+    // Counts for the profile's "Analisis" boxes and the map list's rate tags: visits from
+    // 09-views.sql, likes from 08-reactions.sql.
     views: row.view_count ?? null,
     likes: row.like_count ?? null,
     dislikes: row.dislike_count ?? null,

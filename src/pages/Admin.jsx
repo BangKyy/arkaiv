@@ -24,6 +24,7 @@ import {
   CaretDown,
   CaretLineLeft,
   CaretLineRight,
+  ChartLineUp,
   EnvelopeSimple,
   Flag,
   SignOut,
@@ -410,7 +411,7 @@ function Dashboard({ email }) {
 
 /**
  * The sidebar's live summary: the review queue by kind, studios by status and label, and
- * the visitors' likes and dislikes over all studios.
+ * the visitors' profile visits, likes and dislikes over all studios.
  */
 function Summary({ submissions, studios }) {
   const waiting = submissions.filter((s) => s.status === 'pending' && REQUEST_KINDS.includes(s.kind))
@@ -486,13 +487,22 @@ function Summary({ submissions, studios }) {
 
       <section className="dash__group" aria-labelledby="dash-reactions">
         <h2 id="dash-reactions" className="dash__group-title">
-          Respons pengunjung <span className="dash__soon">Segera</span>
+          Respons pengunjung
         </h2>
         <dl className="dash__stats">
           <div>
             <dt>
+              <ChartLineUp size={14} aria-hidden="true" focusable="false" />
+              Kunjungan profil
+            </dt>
+            <dd>{total('view_count')}</dd>
+          </div>
+          {/* Likes are switched off on the site until the MVP (lib/features). */}
+          <div>
+            <dt>
               <ThumbsUp size={14} aria-hidden="true" focusable="false" />
               Suka
+              <span className="dash__soon">Segera</span>
             </dt>
             <dd>{total('like_count')}</dd>
           </div>
@@ -500,6 +510,7 @@ function Summary({ submissions, studios }) {
             <dt>
               <ThumbsDown size={14} aria-hidden="true" focusable="false" />
               Tidak suka
+              <span className="dash__soon">Segera</span>
             </dt>
             <dd>{total('dislike_count')}</dd>
           </div>

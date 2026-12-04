@@ -82,7 +82,7 @@ export async function listStudios() {
     .from('studios')
     .select(
       'id, slug, code, name, description, primary_category, address, area, lat, lng, website, instagram, status, source, last_verified, updated_at, ' +
-        'verification, like_count, dislike_count, ' +
+        'verification, like_count, dislike_count, view_count, ' +
         'about, founded_year, studio_type, specialties, approaches, approach, process, people, projects, photos, ' +
         'contact_email, contact_phone, contact_whatsapp, opening_hours, logo_url, cover_url, studio_categories(category_id)',
     )

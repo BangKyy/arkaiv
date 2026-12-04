@@ -17,10 +17,11 @@ storage bucket are upserted. When unsure, run the file again.
 | 6 | `06-functions.sql` | `save_studio()` and `review_submission()`, used by `/admin` | 1–4 |
 | 7 | `07-storage.sql` | `studio-media` bucket for uploaded images, and its policies | 4 |
 | 8 | `08-reactions.sql` | Likes and dislikes on studio pages: `studio_reactions` and `react_to_studio()` | 2, 4 |
+| 9 | `09-views.sql` | Profile visits ("Kunjungan profil"): `studio_views` and `record_profile_view()` | 2, 4 |
 
 ## New project
 
-Run the eight files in order, 01 to 08. Then make yourself an admin (below).
+Run the nine files in order, 01 to 09. Then make yourself an admin (below).
 
 ## Make someone an admin
 
@@ -52,6 +53,8 @@ change is listed below. Re-run just that file. Newest first.
 
 | Date | File to re-run | Change | Live project |
 |------|----------------|--------|--------------|
+| 2026-12-04 | `02-studios.sql` | `view_count` (profile visits); visits no longer change `updated_at` | applied |
+| 2026-12-04 | `09-views.sql` | new file: profile visits, counted once a day per browser (run after 02) | applied |
 | 2026-12-03 | `01-categories.sql` | icons swapped: Branding shows the illustration icon, Editorial the branding icon, Illustration the editorial icon | applied |
 | 2026-12-03 | `02-studios.sql` | Advertising category removed; its studios move to their next category (Start Friday Asia to Branding) | applied |
 | 2026-12-02 | `02-studios.sql` | only the name is required: description, address and website / Instagram are optional; publishing needs wilayah, coordinates and category | applied |

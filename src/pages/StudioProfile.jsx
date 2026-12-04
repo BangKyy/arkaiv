@@ -28,6 +28,7 @@ import { categoryName, getArea, googleMapsUrl, instagramUrl } from '../lib/catal
 import { formatDate, useMediaQuery, usePageMeta } from '../lib/hooks'
 import { track } from '../lib/analytics'
 import { REACTIONS } from '../lib/features'
+import { recordProfileView } from '../lib/studios'
 import { useIntro } from '../lib/intro'
 import { inView, riseGroup } from '../lib/motion'
 import NotFound from './NotFound'
@@ -89,9 +90,21 @@ export default function StudioProfile() {
 
   usePageMeta(studio?.name ?? (ready ? t.notFound.title : null), studio?.description)
 
+  // Each visit is counted (once a day per browser, 09-views.sql); the count it returns is
+  // newer than the one the page loaded with.
+  const studioSlug = studio?.slug
+  const [visit, setVisit] = useState(null)
   useEffect(() => {
-    if (studio) track('profile_view', { studio: studio.slug })
-  }, [studio])
+    if (!studioSlug) return
+    track('profile_view', { studio: studioSlug })
+    let live = true
+    recordProfileView(studioSlug).then((views) => {
+      if (live && views != null) setVisit({ slug: studioSlug, views })
+    })
+    return () => {
+      live = false
+    }
+  }, [studioSlug])
 
   // A slug that is not in the archive gets the site's 404 page, once the data is final;
   // while Supabase is still loading the page stays empty rather than flashing a 404.
@@ -104,7 +117,7 @@ export default function StudioProfile() {
     <article className="studio-page" aria-labelledby="profile-name">
       {/* Keyed so the intro replays, and its split text never meets a re-render. */}
       <Hero key={studio.slug} studio={studio} />
-      <Stats studio={studio} portfolio={portfolio} />
+      <Stats studio={studio} views={visit?.slug === studio.slug ? visit.views : studio.views} portfolio={portfolio} />
       <div className="studio-page__sections">
         <Waypoint sections={sections} />
         {sections.map((id, i) => (
@@ -236,10 +249,10 @@ function StatValue({ value }) {
   )
 }
 
-/** Figma "Analisis" (desktop only, CSS): visits, portfolio size and likes. */
-function Stats({ studio, portfolio }) {
+/** Figma "Analisis" (desktop only, CSS): visits, portfolio size and likes. `views` is the latest visit count. */
+function Stats({ studio, views, portfolio }) {
   const stats = [
-    { label: t.profile.statViews, icon: ChartLineUp, weight: 'bold', value: studio.views, note: t.profile.statViewsNote },
+    { label: t.profile.statViews, icon: ChartLineUp, weight: 'bold', value: views, note: t.profile.statViewsNote },
     { label: t.profile.statPortfolio, icon: FolderOpen, weight: 'fill', value: portfolio.length, note: t.profile.statPortfolioNote },
     // A dash ("Belum tersedia") until like / dislike is switched on (lib/features).
     { label: t.profile.statLikes, icon: Heart, weight: 'fill', value: REACTIONS ? studio.likes : null, note: t.profile.statLikesNote },

@@ -16,7 +16,194 @@ export default {
     closeMenu: 'Tutup menu',
   },
 
-  footer: 'Direktori Studio Desain Surabaya 2027',
+  // Site footer: contact, links to the info pages, and the closing line with the
+  // designer's credit.
+  footer: {
+    line: 'Direktori Studio Desain Surabaya 2027',
+    about:
+      'Arsip hidup studio desain dan agensi kreatif di Surabaya, pendamping buku Direktori Studio Desain ADGI Surabaya.',
+    contact: 'Kontak',
+    email: 'Email',
+    submit: 'Pengajuan',
+    register: 'Daftarkan studio',
+    correct: 'Ajukan koreksi data',
+    remove: 'Minta listing dihapus',
+    info: 'Informasi',
+    subscribeTitle: 'Kabar arkaiv',
+    subscribeBody:
+      'Dapatkan email mingguan tentang studio yang baru masuk arsip dan perubahan label verifikasinya.',
+    subscribeLabel: 'Email kamu',
+    subscribeButton: 'Berlangganan',
+    subscribeSending: 'Mengirim…',
+    subscribeDone: 'Terima kasih, kamu sudah berlangganan. Kabar pertama datang di email mingguan berikutnya.',
+    subscribeBadEmail: 'Masukkan email yang valid.',
+    subscribeFailed: 'Belum berhasil. Periksa koneksi lalu coba lagi.',
+    subscribeNote: 'Bisa berhenti kapan saja lewat tautan di setiap email.',
+    subscribePrivacy: 'Kebijakan Privasi',
+    subscribeSoon: 'Segera hadir. Pendaftaran langganan dibuka setelah email kabar arkaiv siap dikirim.',
+    credit: 'Desain & pengembangan web',
+    creditName: 'kyyspace',
+    newTab: '(membuka tab baru)',
+  },
+
+  // FAQ and the legal texts, each on a page of its own (pages/InfoPage.jsx), linked from
+  // the footer. scripts/prerender.js writes their static copies from this list too.
+  info: {
+    eyebrow: 'Informasi',
+    updated: 'Terakhir diperbarui 5 Desember 2026.',
+    more: 'Informasi lainnya',
+    ask: 'Ada pertanyaan lain? Hubungi',
+    pages: [
+      {
+        id: 'faq',
+        path: '/faq',
+        title: 'FAQ',
+        heading: 'Pertanyaan yang sering diajukan',
+        description: 'Jawaban atas pertanyaan umum tentang arkaiv, direktori studio desain Surabaya.',
+        items: [
+          {
+            title: 'Apa itu arkaiv?',
+            body: 'Direktori digital studio desain dan agensi kreatif di Surabaya, dipetakan berdasarkan lokasi dan spesialisasi. Situs ini mendampingi buku Direktori Studio Desain ADGI Surabaya; setiap studio di buku punya kode QR menuju profilnya di sini.',
+          },
+          {
+            title: 'Apakah ada biaya?',
+            body: 'Tidak. Menjelajahi direktori dan mendaftarkan studio sama-sama gratis.',
+          },
+          {
+            title: 'Bagaimana cara mendaftarkan studio?',
+            body: 'Isi formulir di halaman Daftarkan studio. Setiap pengajuan ditinjau admin arkaiv dulu sebelum tampil di peta.',
+          },
+          {
+            title: 'Bagaimana cara mengoreksi atau menghapus data studio?',
+            body: 'Ajukan koreksi atau minta listing dihapus lewat halaman Daftarkan studio, atau dari tombol di profil studio. Permintaan ditanggapi dalam 7 hari.',
+          },
+          {
+            title: 'Kenapa studio saya belum muncul di peta?',
+            body: 'Hanya studio yang sudah diterbitkan admin yang tampil. Untuk terbit, studio perlu wilayah, titik lokasi, dan kategori utama. Pengajuan yang masih ditinjau belum tampil.',
+          },
+          {
+            title: 'Apa arti label di logo studio?',
+            body: [
+              'Terverifikasi ADGI: studio terindeks ADGI. Terverifikasi Admin: datanya sudah diperiksa admin arkaiv. Belum Tervalidasi: datanya belum diperiksa. Bermasalah: ada laporan yang perlu kamu perhatikan sebelum bekerja sama.',
+              'Label menandai pemeriksaan data, bukan penilaian kualitas karya.',
+            ],
+          },
+          {
+            // Shown only while SUBSCRIBE (lib/features) is on.
+            feature: 'subscribe',
+            title: 'Bagaimana cara mendapat kabar studio baru?',
+            body: 'Tulis emailmu di bagian Kabar arkaiv di bawah setiap halaman. Seminggu sekali kamu akan menerima daftar studio yang baru masuk arsip dan studio yang label verifikasinya berubah. Minggu tanpa kabar baru tidak mengirim email. Berhenti berlangganan cukup lewat tautan di setiap email.',
+          },
+          {
+            title: 'Bagaimana kunjungan profil dihitung?',
+            body: 'Satu kunjungan per peramban untuk setiap studio dalam sehari, jadi membuka ulang halaman tidak menambah hitungan.',
+          },
+        ],
+      },
+      {
+        id: 'privasi',
+        path: '/kebijakan-privasi',
+        title: 'Kebijakan Privasi',
+        heading: 'Kebijakan Privasi',
+        description: 'Data apa yang dikumpulkan arkaiv, untuk apa, dan bagaimana kamu bisa memintanya dihapus.',
+        items: [
+          {
+            title: 'Data studio',
+            body: 'Profil studio disusun dari sumber publik (website, Instagram, peta) dan dari studio sendiri. Kontak langsung seperti email, telepon, dan WhatsApp hanya ditampilkan dengan persetujuan studio.',
+          },
+          {
+            title: 'Data yang kamu kirim',
+            body: 'Formulir pendaftaran, koreksi, penghapusan, dan laporan menyimpan isian yang kamu kirim, termasuk nama dan email. Data ini hanya dipakai admin arkaiv untuk meninjau pengajuan dan menghubungimu; email pengirim tidak ditampilkan. Data studio yang disetujui akan tampil di profilnya. Gambar yang kamu unggah disimpan di penyimpanan berkas yang dapat dibuka siapa pun yang memiliki tautannya.',
+          },
+          {
+            title: 'Langganan kabar',
+            body: 'Kalau kamu berlangganan Kabar arkaiv, kami menyimpan alamat emailmu hanya untuk mengirim kabar mingguan tentang studio baru dan perubahan label. Email dikirim lewat Resend. Alamatmu tidak dibagikan atau dijual. Setiap email memuat tautan untuk berhenti berlangganan, dan setelah itu kami tidak mengirim email lagi.',
+          },
+          {
+            title: 'Di peramban kamu',
+            body: 'arkaiv menyimpan satu kode acak di penyimpanan lokal peramban untuk menghitung kunjungan profil sekali sehari. Kode ini tidak terhubung dengan nama atau akunmu. arkaiv tidak memakai cookie pelacak ataupun iklan.',
+          },
+          {
+            title: 'Penyedia layanan',
+            body: 'Situs ini berjalan di Vercel, datanya disimpan di Supabase, dan petanya dimuat dari OpenFreeMap. Seperti layanan web pada umumnya, mereka dapat mencatat data teknis seperti alamat IP dan jenis peramban.',
+          },
+          {
+            title: 'Hak kamu',
+            body: 'Kamu bisa meminta salinan, perbaikan, atau penghapusan data yang pernah kamu kirim dengan menghubungi email arkaiv.',
+          },
+        ],
+      },
+      {
+        id: 'ketentuan',
+        path: '/syarat-ketentuan',
+        title: 'Syarat & Ketentuan',
+        heading: 'Syarat & Ketentuan',
+        description: 'Ketentuan memakai direktori arkaiv dan mengirim data studio.',
+        items: [
+          {
+            title: 'Pemakaian direktori',
+            body: 'Direktori ini untuk referensi, belajar, dan menjalin kerja sama. Jangan menyalin data secara massal, mengirim spam ke studio, atau memakai data direktori untuk tujuan yang merugikan studio.',
+          },
+          {
+            title: 'Pengajuan data',
+            body: 'Dengan mengirim formulir, kamu menyatakan datanya benar dan kamu berhak membagikannya, termasuk gambar yang diunggah. Kamu mengizinkan arkaiv menampilkan data yang disetujui di situs ini dan di buku direktori.',
+          },
+          {
+            title: 'Peninjauan',
+            body: 'Admin arkaiv berhak menolak, menyunting, atau menghapus pengajuan dan listing yang tidak memenuhi kriteria direktori, tidak akurat, atau melanggar ketentuan ini.',
+          },
+          {
+            title: 'Laporan',
+            body: 'Gunakan fitur Laporkan dengan jujur. Laporan palsu atau yang bertujuan menjatuhkan studio akan diabaikan.',
+          },
+          {
+            title: 'Hak cipta',
+            body: 'Nama, logo, foto, dan karya di setiap profil adalah milik studio masing-masing.',
+          },
+          {
+            title: 'Perubahan',
+            body: 'Ketentuan ini dapat diperbarui sewaktu-waktu. Tanggal pembaruan terakhir tercantum di bawah.',
+          },
+        ],
+      },
+      {
+        id: 'disclaimer',
+        path: '/disclaimer',
+        title: 'Disclaimer',
+        heading: 'Disclaimer',
+        description: 'Batas tanggung jawab arkaiv atas data studio dan tautan pihak lain.',
+        items: [
+          {
+            title: 'Akurasi data',
+            body: 'Data disusun dan diverifikasi dengan itikad baik, tetapi alamat, kontak, dan layanan studio bisa berubah. Periksa langsung ke studio sebelum mengambil keputusan.',
+          },
+          {
+            title: 'Bukan rekomendasi',
+            body: 'Masuknya studio ke direktori bukan rekomendasi atau jaminan kualitas. Label verifikasi hanya menandai pemeriksaan data.',
+          },
+          {
+            title: 'Kerja sama',
+            body: 'Segala kesepakatan dengan studio menjadi tanggung jawab kamu dan studio tersebut; arkaiv tidak terlibat di dalamnya.',
+          },
+          {
+            title: 'Tautan luar',
+            body: 'Tautan ke website, Instagram, dan peta milik pihak lain berada di luar kendali arkaiv.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // /berhenti-langganan?token=…, the link in every "Kabar arkaiv" email.
+  unsubscribe: {
+    title: 'Berhenti berlangganan',
+    working: 'Memproses permintaanmu…',
+    done: 'Kamu sudah berhenti berlangganan kabar arkaiv. Tidak akan ada email lagi dari kami.',
+    again: 'Berubah pikiran? Kamu bisa berlangganan lagi dari bagian bawah halaman mana pun.',
+    unknown: 'Tautan ini tidak dikenali. Mungkin sudah tidak berlaku atau terpotong saat disalin.',
+    failed: 'Permintaan belum terproses. Periksa koneksi lalu muat ulang halaman ini.',
+    home: 'Kembali ke beranda',
+  },
 
   search: {
     label: 'Cari studio',

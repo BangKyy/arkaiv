@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Navigate, Outlet, Route, Routes, useMatch } from 'react-router'
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
+import { Navigate, Outlet, Route, Routes, useLocation, useMatch } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import DirectoryProvider from './state/DirectoryProvider'
 import GlobalHeader from './components/GlobalHeader'
@@ -11,6 +11,8 @@ import StudioProfile from './pages/StudioProfile'
 import About from './pages/About'
 import Submit from './pages/Submit'
 import NotFound from './pages/NotFound'
+import InfoPage from './pages/InfoPage'
+import Unsubscribe from './pages/Unsubscribe'
 import { useDirectory } from './state/directory'
 import { Loading } from './lib/progress'
 import t from './i18n/id'
@@ -26,6 +28,10 @@ const Admin = lazy(() => import('./pages/Admin'))
  *   /studio/:slug    Studio profile, a page of its own (stable URL, QR target)
  *   /daftar          Submit, correct or remove a studio (?koreksi=<slug>, ?hapus=<slug>)
  *   /admin           Review queue for those submissions (admins only, not linked)
+ *   /faq, /kebijakan-privasi, /syarat-ketentuan, /disclaimer
+ *                    Info pages, linked from the footer (InfoPage, i18n `info.pages`)
+ *   /berhenti-langganan?token=…
+ *                    Unsubscribe from "Kabar arkaiv" (the link in every digest email)
  */
 export default function App() {
   return (
@@ -39,6 +45,10 @@ export default function App() {
         {/* About lived at /tentang before it became the homepage. */}
         <Route path="tentang" element={<Navigate to="/" replace />} />
         <Route path="daftar" element={<Submit />} />
+        {t.info.pages.map((p) => (
+          <Route key={p.id} path={p.path.slice(1)} element={<InfoPage key={p.id} id={p.id} />} />
+        ))}
+        <Route path="berhenti-langganan" element={<Unsubscribe />} />
         <Route
           path="admin"
           element={
@@ -59,6 +69,16 @@ function Shell() {
   const isAdmin = Boolean(useMatch('/admin'))
   const site = !isExplore && !isAdmin
 
+  // <main> is the page's scroller and stays mounted across routes, so a new page (say,
+  // /daftar from the homepage's CTA) would otherwise open where the last one was scrolled
+  // to. A layout effect resets it before the new page is first painted, so it never shows
+  // scrolled down, not even for a frame.
+  const { pathname } = useLocation()
+  const mainRef = useRef(null)
+  useLayoutEffect(() => {
+    mainRef.current?.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <MotionConfig reducedMotion="user">
       <DirectoryProvider>
@@ -68,7 +88,7 @@ function Shell() {
             Lewati ke konten
           </a>
           {isExplore ? <ExploreHeader /> : !isAdmin && <GlobalHeader />}
-          <main id="main" className={isExplore ? 'main main--explore' : isAdmin ? 'main main--admin' : 'main main--page'}>
+          <main ref={mainRef} id="main" className={isExplore ? 'main main--explore' : isAdmin ? 'main main--admin' : 'main main--page'}>
             <Outlet />
             {site && <GlobalFooter />}
           </main>

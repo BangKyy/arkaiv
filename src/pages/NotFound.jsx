@@ -4,10 +4,8 @@ import Button from '../components/Button'
 import { ArrowUpRight } from '../components/icons'
 import fourLg from '../assets/404/four-lg.svg'
 import fourSm from '../assets/404/four-sm.svg'
+import { mailtoContact } from '../lib/contact'
 import t from '../i18n/id'
-
-// Official arkaiv address for problem reports; VITE_CONTACT_EMAIL overrides it.
-const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'directory.arkaiv@gmail.com'
 
 // Figma "Pages/Error 404" ("404 Error", Size lg on desktop and tablet, sm on phones).
 export default function NotFound() {
@@ -15,12 +13,10 @@ export default function NotFound() {
   const { pathname, search } = useLocation()
 
   // The email names the missing address so the report can be acted on.
-  const reportHref = `mailto:${CONTACT_EMAIL}?${new URLSearchParams({
+  const reportHref = mailtoContact({
     subject: t.notFound.reportSubject,
     body: t.notFound.reportBody(`${window.location.origin}${pathname}${search}`),
   })
-    .toString()
-    .replaceAll('+', '%20')}`
 
   return (
     <article className="error-404">

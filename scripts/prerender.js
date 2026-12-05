@@ -3,6 +3,8 @@
 // and share tags, plus readable content for crawlers. React replaces that content
 // on load, so the page behaves exactly like the client-side route.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import strings from '../src/i18n/id.js'
+import { isShown } from '../src/lib/features.js'
 
 const dist = new URL('../dist/', import.meta.url)
 const SITE_URL = (process.env.VITE_SITE_URL ?? '').replace(/\/$/, '')
@@ -81,6 +83,18 @@ for (const p of staticPages) {
   pages.push(p.path)
 }
 
+// FAQ and the legal texts, in full, from the same strings the app shows.
+for (const p of strings.info.pages) {
+  const path = `${p.path}/`
+  const items = p.items
+    .filter(isShown)
+    .map((item) => `<h2>${esc(item.title)}</h2>${[item.body].flat().map((text) => `<p>${esc(text)}</p>`).join('')}`)
+    .join('')
+  const body = `<article><h1>${esc(p.heading)}</h1><p>${esc(p.description)}</p>${items}</article>`
+  await write(path, render({ path, title: p.title, description: p.description, body }))
+  pages.push(path)
+}
+
 // Map: share tags plus a crawlable list of every studio link.
 const mapBody = `<h1>Jelajahi peta</h1><ul>${published
   .map((s) => `<li><a href="/studio/${esc(s.slug)}">${esc(s.name)}</a></li>`)
@@ -114,6 +128,11 @@ await writeFile(
 )
 // The admin dashboard is client-only; this shell lets /admin load with a 200.
 await write('/admin/', render({ path: '/admin/', title: 'Admin', description: DESCRIPTION, body: '', noindex: true }))
+// The unsubscribe link in "Kabar arkaiv" emails; client-only too, and kept out of search.
+await write(
+  '/berhenti-langganan/',
+  render({ path: '/berhenti-langganan/', title: strings.unsubscribe.title, description: DESCRIPTION, body: '', noindex: true }),
+)
 
 if (SITE_URL) {
   const urls = ['/', ...pages].map((p) => `  <url><loc>${esc(SITE_URL + p)}</loc></url>`).join('\n')
@@ -124,4 +143,4 @@ if (SITE_URL) {
   await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 }
 
-console.log(`prerender: ${published.length} studio pages, ${staticPages.length + 1} static pages${SITE_URL ? ', sitemap.xml' : ' (set VITE_SITE_URL for canonical URLs and a sitemap)'}`)
+console.log(`prerender: ${published.length} studio pages, ${staticPages.length + 1} static pages, ${strings.info.pages.length} info pages${SITE_URL ? ', sitemap.xml' : ' (set VITE_SITE_URL for canonical URLs and a sitemap)'}`)

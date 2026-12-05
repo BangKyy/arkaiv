@@ -18,10 +18,54 @@ storage bucket are upserted. When unsure, run the file again.
 | 7 | `07-storage.sql` | `studio-media` bucket for uploaded images, and its policies | 4 |
 | 8 | `08-reactions.sql` | Likes and dislikes on studio pages: `studio_reactions` and `react_to_studio()` | 2, 4 |
 | 9 | `09-views.sql` | Profile visits ("Kunjungan profil"): `studio_views` and `record_profile_view()` | 2, 4 |
+| 10 | `10-newsletter.sql` | "Kabar arkaiv": `subscribers`, `subscribe()` / `unsubscribe()`, and `studio_updates`, filled when a studio is published or its label changes | 2, 4 |
 
 ## New project
 
-Run the nine files in order, 01 to 09. Then make yourself an admin (below).
+Run the ten files in order, 01 to 10. Then make yourself an admin (below).
+
+## Weekly email ("Kabar arkaiv")
+
+Subscribing from the footer works as soon as `10-newsletter.sql` has run, and new
+studios and label changes are collected in `studio_updates` from then on. Sending them
+is a separate step, because Resend only delivers from a domain you own:
+
+1. **Domain.** In Resend, add the domain (for example `arkaiv.id`) and paste the DNS
+   records it shows at the domain's registrar. Wait until Resend says *Verified*.
+2. **API key.** In Resend, create an API key with *Sending access* for that domain.
+3. **Function.** Deploy `functions/send-digest` and give it its secrets:
+
+   ```sh
+   supabase functions deploy send-digest --no-verify-jwt --project-ref lydmgffjvpqvuumiuzym
+   supabase secrets set --project-ref lydmgffjvpqvuumiuzym \
+     RESEND_API_KEY=re_... \
+     DIGEST_FROM="arkaiv <kabar@arkaiv.id>" \
+     SITE_URL=https://arkaiv-directory.vercel.app \
+     DIGEST_SECRET=<a long random string>
+   ```
+
+4. **Schedule.** Run this in the SQL editor with the same `DIGEST_SECRET`. It sends
+   every Monday at 09:00 WIB (02:00 UTC); a week with no news sends nothing.
+
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select vault.create_secret('<the same DIGEST_SECRET>', 'digest_secret');
+   select cron.schedule('kabar-arkaiv-weekly', '0 2 * * 1', $$
+     select net.http_post(
+       url := 'https://lydmgffjvpqvuumiuzym.supabase.co/functions/v1/send-digest',
+       headers := jsonb_build_object(
+         'Content-Type', 'application/json',
+         'x-digest-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'digest_secret')
+       ),
+       body := '{}'::jsonb
+     )
+   $$);
+   ```
+
+The first email carries everything collected since `10-newsletter.sql` ran. To start
+afresh instead, run `update public.studio_updates set sent_at = now() where sent_at is null;`
+before step 4. `/admin` shows the subscriber count and the updates waiting to be sent.
 
 ## Make someone an admin
 
@@ -53,6 +97,8 @@ change is listed below. Re-run just that file. Newest first.
 
 | Date | File to re-run | Change | Live project |
 |------|----------------|--------|--------------|
+| 2026-12-05 | `10-newsletter.sql` | `admin_unsubscribe()`: admins turn a subscription off from the "Pelanggan" section of `/admin` | applied |
+| 2026-12-05 | `10-newsletter.sql` | new file: "Kabar arkaiv" subscribers and the studio updates for the weekly email (run after 02 and 04) | applied |
 | 2026-12-04 | `02-studios.sql` | `view_count` (profile visits); visits no longer change `updated_at` | applied |
 | 2026-12-04 | `09-views.sql` | new file: profile visits, counted once a day per browser (run after 02) | applied |
 | 2026-12-03 | `01-categories.sql` | icons swapped: Branding shows the illustration icon, Editorial the branding icon, Illustration the editorial icon | applied |

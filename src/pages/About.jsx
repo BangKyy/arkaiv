@@ -60,7 +60,7 @@ export default function About() {
               Buku Direktori Studio Desain ADGI Surabaya
             </motion.h2>
             <motion.p className="about__book-body" variants={rise}>
-              Situs ini adalah versi digital dari buku direktori, tugas akhir Muhammad Nur Falzin
+              Situs ini adalah versi digital dari buku direktori, tugas akhir Muhammad Nur Faizin
               (D4 Desain Grafis), yang didukung ADGI Surabaya Chapter melalui program Surabaya Design
               Census. Setiap studio di buku punya kode QR menuju profilnya di sini. Setelah buku
               dicetak, koreksi data dilakukan di situs ini.

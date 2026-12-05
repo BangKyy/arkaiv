@@ -30,6 +30,7 @@ export function friendlyError(err) {
   if (msg.includes('already reviewed')) return 'Pengajuan ini sudah ditinjau admin lain. Muat ulang daftar.'
   if (msg.includes('Choose the studio')) return 'Pilih studio yang dimaksud pengajuan ini.'
   if (msg.includes('Studio not found')) return 'Studio ini sudah tidak ada. Muat ulang daftar.'
+  if (msg.includes('Subscriber not found')) return 'Pelanggan ini sudah tidak ada. Muat ulang daftar.'
   if (msg.includes('Admins only') || err?.code === '42501') return 'Sesi admin tidak berlaku. Masuk ulang.'
   return `Gagal menyimpan: ${msg || 'periksa koneksi lalu coba lagi.'}`
 }
@@ -95,6 +96,28 @@ export async function listStudios() {
       Boolean,
     ),
   }))
+}
+
+/**
+ * "Kabar arkaiv" (supabase/10-newsletter.sql): every subscriber, newest first, and the
+ * number of studio updates waiting for the next weekly digest. Null when the tables are
+ * not there yet.
+ */
+export async function loadNewsletter() {
+  const client = await getAdminClient()
+  const [subscribers, pending] = await Promise.all([
+    client.from('subscribers').select('id, email, created_at, unsubscribed_at').order('created_at', { ascending: false }),
+    client.from('studio_updates').select('id', { count: 'exact', head: true }).is('sent_at', null),
+  ])
+  if (subscribers.error || pending.error) return null
+  return { subscribers: subscribers.data, pending: pending.count }
+}
+
+/** Turns a subscription off for someone who asked an admin to. */
+export async function adminUnsubscribe(id) {
+  const client = await getAdminClient()
+  const { error } = await client.rpc('admin_unsubscribe', { p_id: id })
+  if (error) throw error
 }
 
 /**

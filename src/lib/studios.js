@@ -113,6 +113,23 @@ export async function recordProfileView(slug, { timeoutMs = 8000 } = {}) {
   }
 }
 
+/** Adds an address to "Kabar arkaiv" (10-newsletter.sql). Throws on failure. */
+export async function subscribe(email, { timeoutMs = 8000 } = {}) {
+  if (!hasSupabase) throw new Error('Supabase is not configured')
+  const client = await getClient()
+  const { error } = await client.rpc('subscribe', { p_email: email }).abortSignal(AbortSignal.timeout(timeoutMs))
+  if (error) throw error
+}
+
+/** The link in every digest. Returns false for an unknown token; throws on failure. */
+export async function unsubscribe(token, { timeoutMs = 8000 } = {}) {
+  if (!hasSupabase) throw new Error('Supabase is not configured')
+  const client = await getClient()
+  const { data, error } = await client.rpc('unsubscribe', { p_token: token }).abortSignal(AbortSignal.timeout(timeoutMs))
+  if (error) throw error
+  return data === true
+}
+
 const MEDIA_BUCKET = 'studio-media'
 const IMAGE_KEYS = { logo: 'logo_url', cover: 'cover_url' }
 // Lists whose rows carry an image: list key -> [image key, file name prefix].

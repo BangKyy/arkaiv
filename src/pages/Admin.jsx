@@ -12,6 +12,7 @@ import {
   isAdmin,
   listStudios,
   listSubmissions,
+  loadNewsletter,
   scrollToDetail,
   signIn,
   signOut,
@@ -36,6 +37,7 @@ import Button from '../components/Button'
 import { TextField } from '../components/Fields'
 import SubmissionReview from '../components/SubmissionReview'
 import StudioManager from '../components/StudioManager'
+import SubscriberManager from '../components/SubscriberManager'
 import VerificationBadge from '../components/VerificationBadge'
 import logo from '../assets/logo.svg'
 
@@ -190,6 +192,8 @@ const writeCollapsed = (value) => {
   }
 }
 
+const activeSubscribers = (newsletter) => newsletter?.subscribers.filter((s) => !s.unsubscribed_at).length ?? 0
+
 const STATUS_FILTERS = ['pending', 'approved', 'rejected', 'all']
 // Requests from the forms on /daftar; reports (from studio pages) are their own section.
 const REQUEST_KINDS = ['new', 'correction', 'removal']
@@ -198,20 +202,22 @@ const LEDES = {
   laporan:
     'Laporan pengunjung dari tombol Laporkan di halaman studio. Tandai studio Bermasalah, catat sudah ditindaklanjuti, atau tolak.',
   studio: 'Ubah, terbitkan, sembunyikan, tambah, dan hapus studio, termasuk label verifikasinya.',
+  pelanggan:
+    'Pelanggan Kabar arkaiv. Mereka berhenti lewat tautan di setiap email; hentikan langganan di sini hanya untuk yang memintanya lewat email.',
 }
 
 function Dashboard({ email }) {
   const [params] = useSearchParams()
-  const tab = ['studio', 'laporan'].includes(params.get('tab')) ? params.get('tab') : 'pengajuan'
-  const [data, setData] = useState({ submissions: [], studios: [], loaded: false })
+  const tab = ['studio', 'laporan', 'pelanggan'].includes(params.get('tab')) ? params.get('tab') : 'pengajuan'
+  const [data, setData] = useState({ submissions: [], studios: [], newsletter: null, loaded: false })
   const [loadError, setLoadError] = useState('')
   const [flash, setFlash] = useState('')
 
   const load = useCallback(
     () =>
-      Promise.all([listSubmissions(), listStudios()]).then(
-        ([submissions, studios]) => {
-          setData({ submissions, studios, loaded: true })
+      Promise.all([listSubmissions(), listStudios(), loadNewsletter()]).then(
+        ([submissions, studios, newsletter]) => {
+          setData({ submissions, studios, newsletter, loaded: true })
           setLoadError('')
         },
         (err) => setLoadError(err.message),
@@ -233,6 +239,14 @@ function Dashboard({ email }) {
     { id: 'pengajuan', to: '/admin', label: 'Pengajuan', Icon: Tray, count: waiting(REQUEST_KINDS), countLabel: 'menunggu' },
     { id: 'laporan', to: '/admin?tab=laporan', label: 'Laporan', Icon: Flag, count: waiting(['report']), countLabel: 'menunggu' },
     { id: 'studio', to: '/admin?tab=studio', label: 'Studio', Icon: Buildings, count: data.studios.length, countLabel: 'studio' },
+    {
+      id: 'pelanggan',
+      to: '/admin?tab=pelanggan',
+      label: 'Pelanggan',
+      Icon: EnvelopeSimple,
+      count: activeSubscribers(data.newsletter),
+      countLabel: 'pelanggan aktif',
+    },
   ]
   const current = sections.find((s) => s.id === tab)
   const wide = useMediaQuery('(min-width: 1000px)')
@@ -301,14 +315,14 @@ function Dashboard({ email }) {
         {data.loaded &&
           !collapsed &&
           (wide ? (
-            <Summary submissions={data.submissions} studios={data.studios} />
+            <Summary submissions={data.submissions} studios={data.studios} newsletter={data.newsletter} />
           ) : (
             <details className="dash__fold">
               <summary className="dash__fold-toggle">
                 Ringkasan
                 <CaretDown size={18} aria-hidden="true" focusable="false" />
               </summary>
-              <Summary submissions={data.submissions} studios={data.studios} />
+              <Summary submissions={data.submissions} studios={data.studios} newsletter={data.newsletter} />
             </details>
           ))}
 
@@ -377,6 +391,16 @@ function Dashboard({ email }) {
         {data.loaded &&
           (tab === 'studio' ? (
             <StudioManager studios={data.studios} onChanged={onChanged} onSelect={() => setFlash('')} />
+          ) : tab === 'pelanggan' ? (
+            data.newsletter ? (
+              <SubscriberManager
+                subscribers={data.newsletter.subscribers}
+                onChanged={onChanged}
+                onSelect={() => setFlash('')}
+              />
+            ) : (
+              <p className="admin__muted">Daftar pelanggan belum tersedia. Jalankan supabase/10-newsletter.sql.</p>
+            )
           ) : tab === 'laporan' ? (
             <SubmissionsTab
               key="laporan"
@@ -411,9 +435,9 @@ function Dashboard({ email }) {
 
 /**
  * The sidebar's live summary: the review queue by kind, studios by status and label, and
- * the visitors' profile visits, likes and dislikes over all studios.
+ * the visitors' profile visits, likes and dislikes over all studios, and "Kabar arkaiv".
  */
-function Summary({ submissions, studios }) {
+function Summary({ submissions, studios, newsletter }) {
   const waiting = submissions.filter((s) => s.status === 'pending' && REQUEST_KINDS.includes(s.kind))
   const byKind = (kind) => waiting.filter((s) => s.kind === kind).length
   const reports = submissions.filter((s) => s.kind === 'report')
@@ -516,6 +540,28 @@ function Summary({ submissions, studios }) {
           </div>
         </dl>
       </section>
+
+      {newsletter && (
+        <section className="dash__group" aria-labelledby="dash-newsletter">
+          <h2 id="dash-newsletter" className="dash__group-title">
+            Kabar arkaiv
+          </h2>
+          <dl className="dash__stats">
+            <div>
+              <dt>
+                <EnvelopeSimple size={14} aria-hidden="true" focusable="false" />
+                Pelanggan
+              </dt>
+              <dd>{activeSubscribers(newsletter).toLocaleString('id-ID')}</dd>
+            </div>
+            {/* Studios published and labels changed since the last weekly email. */}
+            <div>
+              <dt>Kabar menunggu dikirim</dt>
+              <dd>{newsletter.pending.toLocaleString('id-ID')}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
     </div>
   )
 }

@@ -418,42 +418,360 @@ img {
   justify-content: space-between;
 }
 
-/* Figma "Organism/Global Footer": Size=lg (40px tall padding, 18/28 text), Size=sm on
-   phones and in the map's list panel (80px, 12/18). */
+/* Site footer: logo, contact and info panels above the Figma "Organism/Global Footer"
+   line. Figma draws the rules inside the frames, so they add no height. */
 .global-footer {
-  display: flex;
-  justify-content: center;
-  padding: 40px 80px;
-  /* Figma draws the rule inside the frame, so it adds no height. */
   box-shadow: inset 0 1px 0 var(--btn-base);
   background: var(--canvas);
+  color: var(--btn-base);
 }
 
-.global-footer p {
+.global-footer a {
+  text-underline-offset: 3px;
+}
+
+/* "Kabar arkaiv" sign-up: text on the left, the field and button on the right. */
+.global-footer__subscribe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 48px;
+  /* Full-width rule; the content lines up with the columns below (1220px at most). */
+  padding: 56px max(80px, calc((100% - 1220px) / 2));
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+
+.global-footer__subscribe-title {
+  margin: 0;
+  font: 700 28px/36px var(--font-head);
+  letter-spacing: -0.02em;
+}
+
+.global-footer__subscribe-text p {
+  max-width: 460px;
+  margin: 8px 0 0;
+  font: 400 14px/22px var(--font-body);
+  color: var(--text-surface);
+}
+
+.subscribe__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.subscribe__field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* As tall as the field (14px padding, 24px line, 1px borders). */
+.subscribe__row .btn {
+  flex-shrink: 0;
+  min-height: 54px;
+}
+
+.subscribe__note {
+  margin: 8px 0 0;
+  font: 400 12px/18px var(--font-body);
+  color: var(--text-secondary);
+}
+
+.subscribe__note a {
+  color: var(--btn-base);
+}
+
+.subscribe__done {
+  margin: 0;
+  padding: 16px;
+  background: #eae7de;
+  font: 400 14px/22px var(--font-body);
+  color: var(--btn-base);
+}
+
+.global-footer__main {
+  display: grid;
+  /* The contact column fits the email address rather than breaking it. */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 48px;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 64px 80px;
+}
+
+.global-footer__brand {
+  display: inline-flex;
+}
+
+.global-footer__brand img {
+  display: block;
+  max-width: none;
+}
+
+.global-footer__about {
+  max-width: 320px;
+  margin: 16px 0 0;
+  font: 400 14px/22px var(--font-body);
+  color: var(--text-surface);
+}
+
+.global-footer__heading {
+  margin: 0 0 16px;
+  font: 900 12px/18px var(--font-accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.global-footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 14px/22px var(--font-body);
+}
+
+.global-footer__links a {
+  overflow-wrap: anywhere;
+}
+
+.global-footer__links a:hover {
+  color: var(--btn-pressed);
+}
+
+.global-footer__label {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+/* Figma "Organism/Global Footer": Size=lg (40px tall padding, 18/28 text), Size=sm on
+   phones and in narrow panels (80px, 12/18). The designer's credit sits under it. */
+.global-footer__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 80px;
+  box-shadow: inset 0 1px 0 var(--btn-base);
+}
+
+.global-footer__bar p {
   margin: 0;
   font: 400 18px/28px var(--font-body);
   text-align: center;
   text-transform: uppercase;
+}
+
+.global-footer__bar .global-footer__credit {
+  font-size: 12px;
+  line-height: 18px;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+.global-footer__credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
   color: var(--btn-base);
 }
 
-.global-footer--sm {
+.global-footer__credit a:hover {
+  color: var(--btn-pressed);
+}
+
+.global-footer--sm .global-footer__bar {
   padding: 80px 16px;
 }
 
-.global-footer--sm p {
+.global-footer--sm .global-footer__bar p:first-child {
   font-size: 12px;
   line-height: 18px;
 }
 
-@media (max-width: 727px) {
-  .global-footer--auto {
-    padding: 80px 16px;
+@media (max-width: 1099px) {
+  .global-footer__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 48px 32px;
+    padding: 56px 62px;
   }
 
-  .global-footer--auto p {
+  .global-footer__intro {
+    grid-column: 1 / -1;
+  }
+
+  .global-footer__subscribe {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 56px 62px 48px;
+  }
+}
+
+@media (max-width: 727px) {
+  .global-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding: 48px 16px;
+  }
+
+  .global-footer__subscribe {
+    padding: 48px 16px 40px;
+  }
+
+  .global-footer__subscribe-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .subscribe__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .subscribe__field {
+    flex: none;
+  }
+
+  .global-footer--auto .global-footer__bar {
+    padding: 48px 16px;
+  }
+
+  .global-footer--auto .global-footer__bar p:first-child {
     font-size: 12px;
     line-height: 18px;
+  }
+}
+
+/* FAQ and the legal texts (pages/InfoPage.jsx): one readable column. */
+.info-page__inner {
+  max-width: calc(760px + 2 * 80px);
+  margin: 0 auto;
+  padding: 100px 80px;
+}
+
+.info-page__eyebrow {
+  margin: 0;
+  font: 900 16px/24px var(--font-accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-border);
+}
+
+.info-page__title {
+  margin: 8px 0 0;
+  font: 700 48px/60px var(--font-head);
+  letter-spacing: -0.02em;
+  color: var(--btn-base);
+}
+
+.info-page__lede {
+  margin: 16px 0 0;
+  padding-bottom: 32px;
+  box-shadow: inset 0 -1px 0 var(--btn-base);
+  font: 400 16px/26px var(--font-body);
+  color: var(--text-surface);
+}
+
+.info-page__home {
+  margin-top: 32px;
+}
+
+.info-page__items {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 40px 0;
+}
+
+.info-page__item h2 {
+  margin: 0 0 8px;
+  font: 700 22px/30px var(--font-head);
+  color: var(--btn-base);
+}
+
+.info-page__item p {
+  margin: 0;
+  font: 400 15px/26px var(--font-body);
+  color: var(--text-surface);
+}
+
+.info-page__item p + p {
+  margin-top: 12px;
+}
+
+.info-page__updated {
+  margin: 0;
+  padding: 16px;
+  background: #eae7de;
+  font: 400 12px/18px var(--font-body);
+  color: var(--text-secondary);
+}
+
+.info-page__updated a {
+  color: var(--btn-base);
+  overflow-wrap: anywhere;
+}
+
+.info-page__more {
+  margin-top: 48px;
+}
+
+.info-page__more h2 {
+  margin: 0 0 12px;
+  font: 900 12px/18px var(--font-accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.info-page__more ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-page__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 16px;
+  box-shadow: inset 0 0 0 1px var(--btn-base);
+  font: 400 14px/22px var(--font-body);
+  text-decoration: none;
+  color: var(--btn-base);
+}
+
+.info-page__more a:hover {
+  background: var(--btn-base);
+  color: var(--canvas);
+}
+
+@media (max-width: 727px) {
+  .info-page__inner {
+    padding: 50px 16px;
+  }
+
+  .info-page__eyebrow {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0;
+  }
+
+  .info-page__title {
+    font-size: 36px;
+    line-height: 44px;
+  }
+
+  .info-page__item h2 {
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 
@@ -2144,6 +2462,33 @@ img {
   color: var(--canvas);
 }
 
+/* "Pelanggan" tab: one row per subscriber, the action on the right. */
+.subscribers__tools {
+  max-width: 480px;
+}
+
+.subscribers__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.subscribers__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.subscribers__email {
+  font: 700 16px/22px var(--font-head);
+  overflow-wrap: anywhere;
+}
+
 .admin__detail {
   padding: 24px;
   border: 1px solid var(--btn-base);
@@ -2608,8 +2953,17 @@ img {
     border-left: 0;
   }
 
-  .labeled-box--cat-lg .labeled-box__row--col-end:not(:last-child) {
+  .labeled-box--cat-lg .labeled-box__row--col-end:not(.labeled-box__row--last) {
     border-bottom: 1px solid var(--btn-base);
+  }
+
+  /* One column has no gap to fill; the last category closes the list. */
+  .labeled-box--cat-lg .labeled-box__row--empty {
+    display: none;
+  }
+
+  .labeled-box--cat-lg .labeled-box__row--last {
+    border-bottom: 0;
   }
 }
 

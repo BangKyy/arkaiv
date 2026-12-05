@@ -74,21 +74,33 @@ const legendCategories = [...categories].sort(
 
 /**
  * All categories with their icons. `size` 'lg' (two columns, filled column by column)
- * or 'sm' (one column).
+ * or 'sm' (one column). With an odd number of categories, lg closes its second column
+ * with an empty cell, so every row is a full pair of ruled cells.
  */
 export function CategoryBox({ label = 'Kategori', size = 'lg', ...rest }) {
   const rows = Math.ceil(legendCategories.length / 2)
+  const cells = size === 'lg' ? rows * 2 : legendCategories.length
   return (
     <LabeledBox label={label} className={`labeled-box--list labeled-box--cat-${size}`} {...rest}>
       <ul className="labeled-box__list" style={{ '--rows': rows }}>
-        {legendCategories.map((c, i) => {
-          const col2 = i >= rows ? ' labeled-box__row--col2' : ''
-          const colEnd = i === rows - 1 || i === legendCategories.length - 1 ? ' labeled-box__row--col-end' : ''
-          return (
-            <li key={c.id} className={`labeled-box__row${col2}${colEnd}`}>
+        {Array.from({ length: cells }, (_, i) => {
+          const c = legendCategories[i]
+          const classes = [
+            'labeled-box__row',
+            size === 'lg' && i >= rows && 'labeled-box__row--col2',
+            (i === rows - 1 || i === cells - 1) && 'labeled-box__row--col-end',
+            i === legendCategories.length - 1 && 'labeled-box__row--last',
+            !c && 'labeled-box__row--empty',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return c ? (
+            <li key={c.id} className={classes}>
               <CategoryIcon icon={c.icon} size={18} />
               {c.name}
             </li>
+          ) : (
+            <li key="empty" className={classes} aria-hidden="true" />
           )
         })}
       </ul>

@@ -548,27 +548,26 @@ img {
   color: var(--text-secondary);
 }
 
-/* Figma "Organism/Global Footer": Size=lg (40px tall padding, 18/28 text), Size=sm on
-   phones and in narrow panels (80px, 12/18). The designer's credit sits under it. */
+/* Closing row under an ink rule (after Figma "Organism/Global Footer"): the copyright at
+   the left edge and the designer's credit at the right, lined up with the columns above;
+   stacked on phones and in narrow panels (Size=sm). */
 .global-footer__bar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 40px 80px;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding: 32px max(80px, calc((100% - 1220px) / 2));
   box-shadow: inset 0 1px 0 var(--btn-base);
 }
 
 .global-footer__bar p {
   margin: 0;
-  font: 400 18px/28px var(--font-body);
-  text-align: center;
+  font: 400 14px/20px var(--font-body);
   text-transform: uppercase;
 }
 
 .global-footer__bar .global-footer__credit {
-  font-size: 12px;
-  line-height: 18px;
   text-transform: none;
   color: var(--text-secondary);
 }
@@ -586,10 +585,12 @@ img {
 }
 
 .global-footer--sm .global-footer__bar {
-  padding: 80px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 32px 16px;
 }
 
-.global-footer--sm .global-footer__bar p:first-child {
+.global-footer--sm .global-footer__bar p {
   font-size: 12px;
   line-height: 18px;
 }
@@ -608,6 +609,10 @@ img {
   .global-footer__subscribe {
     grid-template-columns: minmax(0, 1fr);
     padding: 56px 62px 48px;
+  }
+
+  .global-footer__bar {
+    padding: 32px 62px;
   }
 }
 
@@ -637,10 +642,12 @@ img {
   }
 
   .global-footer--auto .global-footer__bar {
-    padding: 48px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px 16px;
   }
 
-  .global-footer--auto .global-footer__bar p:first-child {
+  .global-footer--auto .global-footer__bar p {
     font-size: 12px;
     line-height: 18px;
   }
@@ -4012,8 +4019,8 @@ button.tag-region {
   white-space: nowrap;
 }
 
-/* Region names on the map: "Tag/Category" Region=..., initial-white (white and outlined
-   for regions outside an active region filter). Zoomed out they are smaller. */
+/* Region names on the map: "Tag/Category" Region=..., initial-white, only for the regions
+   picked in the Wilayah filter. Zoomed out they are smaller. */
 .map-region {
   pointer-events: none;
   user-select: none;
@@ -4022,6 +4029,61 @@ button.tag-region {
 .map-region--sm {
   padding: 8px;
   font-size: 10px;
+}
+
+/* Outlines of the picked regions (StudioMap RegionOutlines): over the map canvas, under
+   the markers (their hosts sit at z-index 1 and up). Each is drawn on along its edge. */
+.region-outlines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.region-outlines__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.region-outline path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: outline-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.region-outline__casing {
+  stroke: var(--canvas);
+  stroke-width: 6;
+  stroke-opacity: 0.85;
+}
+
+.region-outline__line {
+  stroke: var(--outline-color);
+  stroke-width: 2.5;
+}
+
+@keyframes outline-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.map-region--enter {
+  animation: region-enter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes region-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
 }
 
 /* Figma "Map/Tools/*": ink boxes with a paper outline, over the map. */
@@ -4224,8 +4286,14 @@ button.tag-region {
 
 @media (prefers-reduced-motion: reduce) {
   .pin--enter .marker,
-  .cluster.pin--enter {
+  .cluster.pin--enter,
+  .map-region--enter,
+  .region-outline path {
     animation: none;
+  }
+
+  .region-outline path {
+    stroke-dasharray: none;
   }
 
   /* A still ring keeps the selection visible. */

@@ -19,7 +19,7 @@ export default {
   // Site footer: contact, links to the info pages, and the closing line with the
   // designer's credit.
   footer: {
-    line: 'Direktori Studio Desain Surabaya 2027',
+    line: '© Direktori Studio Desain Surabaya 2027',
     about:
       'Arsip hidup studio desain dan agensi kreatif di Surabaya, pendamping buku Direktori Studio Desain ADGI Surabaya.',
     contact: 'Kontak',
@@ -247,7 +247,8 @@ export default {
     reset: 'Tampilkan seluruh Surabaya',
     attribution: '© OpenStreetMap · OpenFreeMap',
     legend: 'Keterangan',
-    legendPin: 'Ikon pin menunjukkan kategori utama studio. Label berwarna menandai lima wilayah Surabaya.',
+    legendPin:
+      'Ikon pin menunjukkan kategori utama studio. Pilih wilayah di filter untuk menampilkan label wilayahnya di peta.',
     cluster: (n) => `${n} studio di sekitar sini, perbesar`,
     pin: (name, category) => `${name}, ${category}`,
     errorTitle: 'Peta tidak dapat dimuat.',

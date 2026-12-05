@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl'
@@ -375,7 +375,9 @@ export default function StudioMap({ focusSlug, padding, inset = 0, insetMotion }
 
   // viewTick re-renders after every pan or zoom, so this follows the zoom.
   const zoomedOut = map ? map.getZoom() < DETAIL_ZOOM : true
-  const dimmed = (areaId) => filters.areas.length > 0 && !filters.areas.includes(areaId)
+  // Region labels follow the Wilayah filter: none while it is on "Semua", otherwise one
+  // for each picked region.
+  const labeledRegions = boundaries.features.filter((f) => filters.areas.includes(f.properties.id))
 
   const isActive = (slug) => slug === hoveredSlug || slug === selectedSlug || slug === focusSlug
 
@@ -398,22 +400,12 @@ export default function StudioMap({ focusSlug, padding, inset = 0, insetMotion }
     <div className={`map-wrap map-wrap--${mode}`}>
       <div ref={containerRef} className="map" />
 
+      {map && <RegionOutlines map={map} areas={filters.areas} />}
+
       {map &&
-        boundaries.features.map((f) => (
-          <MapMarker
-            key={f.properties.id}
-            map={map}
-            lngLat={f.properties.label}
-            anchor="center"
-          >
-            {/* While regions are filtered, the others drop to the white, outlined tag. */}
-            <RegionTag
-              id={f.properties.id}
-              variant={dimmed(f.properties.id) ? 'white' : 'initial-white'}
-              bordered={dimmed(f.properties.id)}
-              className={`map-region ${zoomedOut ? 'map-region--sm' : ''}`}
-              aria-hidden="true"
-            />
+        labeledRegions.map((f) => (
+          <MapMarker key={f.properties.id} map={map} lngLat={f.properties.label} anchor="center">
+            <RegionLabel id={f.properties.id} small={zoomedOut} entering={revealed} />
           </MapMarker>
         ))}
 
@@ -597,6 +589,96 @@ function MapTypeButton({ mode, current, icon: Icon, label, onPick }) {
       </span>
       <Icon className="map-type__icon" size={18} aria-hidden="true" />
     </button>
+  )
+}
+
+// Outer rings with fewer points are slivers left over from simplifying the boundaries.
+const MIN_RING_POINTS = 5
+const outlineRings = Object.fromEntries(
+  boundaries.features.map((f) => [
+    f.properties.id,
+    f.geometry.coordinates.flat().filter((ring) => ring.length >= MIN_RING_POINTS),
+  ]),
+)
+
+/**
+ * The outlines of the regions picked in the Wilayah filter, drawn on as each is picked.
+ * An SVG over the map rather than a map layer, so the street map's grey filter (on its
+ * canvas) leaves the region colors alone and both map types look the same. It sits in
+ * the canvas container under the markers, and is re-projected on every camera frame.
+ */
+function RegionOutlines({ map, areas }) {
+  const [host] = useState(() => {
+    const div = document.createElement('div')
+    div.className = 'region-outlines'
+    return div
+  })
+  const pathsRef = useRef(new Map())
+
+  useEffect(() => {
+    map.getCanvasContainer().append(host)
+    return () => host.remove()
+  }, [map, host])
+
+  // Before paint, so a newly picked outline never shows a frame without its shape.
+  useLayoutEffect(() => {
+    const redraw = () => {
+      for (const [id, paths] of pathsRef.current) {
+        const d = outlineRings[id]
+          .map(
+            (ring) =>
+              `M${ring
+                .map(([lng, lat]) => {
+                  const p = map.project([lng, lat])
+                  return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+                })
+                .join('L')}Z`,
+          )
+          .join('')
+        for (const path of paths) path.setAttribute('d', d)
+      }
+    }
+    redraw()
+    map.on('move', redraw)
+    map.on('resize', redraw)
+    return () => {
+      map.off('move', redraw)
+      map.off('resize', redraw)
+    }
+  }, [map, areas])
+
+  // A paper casing under each colored line keeps it readable over streets and tints.
+  const register = (id, i) => (el) => {
+    const paths = pathsRef.current.get(id) ?? []
+    paths[i] = el
+    if (el) pathsRef.current.set(id, paths)
+    else if (!paths.some(Boolean)) pathsRef.current.delete(id)
+  }
+
+  return createPortal(
+    <svg className="region-outlines__svg" aria-hidden="true">
+      {areas.map((id) => (
+        <g key={id} className="region-outline" style={{ '--outline-color': `var(--region-${id})` }}>
+          <path ref={register(id, 0)} className="region-outline__casing" pathLength="1" />
+          <path ref={register(id, 1)} className="region-outline__line" pathLength="1" />
+        </g>
+      ))}
+    </svg>,
+    host,
+  )
+}
+
+/** A picked region's name tag; one picked after the first reveal pops in, like a pin. */
+function RegionLabel({ id, small, entering }) {
+  const [enter] = useState(entering)
+  return (
+    <RegionTag
+      id={id}
+      variant="initial-white"
+      bordered={false}
+      className={`map-region ${small ? 'map-region--sm' : ''} ${enter ? 'map-region--enter' : ''}`}
+      aria-hidden="true"
+    />
   )
 }
 

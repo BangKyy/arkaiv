@@ -8,7 +8,8 @@ import Button from '../components/Button'
 import SectionHeading from '../components/SectionHeading'
 import { CategoryBox, RegionBox, StepBox } from '../components/LabeledBox'
 import { ArrowUpRight } from '../components/icons'
-import bookImage from '../assets/book-placeholder.png'
+// Figma "Maskot Arkaiv", the stand-in for missing photos on studio pages (PhotoCard).
+import placeholder from '../assets/maskot-arkaiv.png'
 
 // FR-12: what the project is, how studios are chosen, how to be listed or corrected.
 // Layout and copy follow the Figma "Tentang Direktori" screens (desktop, tablet, mobile).
@@ -49,8 +50,8 @@ export default function About() {
       <section className="about__book" aria-labelledby="about-book">
         <motion.div className="about__inner about__book-inner" {...inView} variants={stagger(0.2)}>
           <motion.div className="about__book-media" variants={reduceMotion ? undefined : unveil}>
-            {/* Placeholder from the Figma file until the book photo is ready. */}
-            <img src={bookImage} alt="" width="1024" height="1024" />
+            {/* The mascot, as on studio pages, until the book photo is ready. */}
+            <img src={placeholder} alt="" width="605" height="503" />
           </motion.div>
           <motion.div className="about__book-text" variants={stagger(0.1)}>
             <motion.p className="about__eyebrow" variants={rise}>

@@ -97,6 +97,7 @@ change is listed below. Re-run just that file. Newest first.
 
 | Date | File to re-run | Change | Live project |
 |------|----------------|--------|--------------|
+| 2026-12-13 | `01-categories.sql` | icons swapped again: Branding shows the tag, Editorial the open book, Illustration the brush | applied |
 | 2026-12-05 | `10-newsletter.sql` | `admin_unsubscribe()`: admins turn a subscription off from the "Pelanggan" section of `/admin` | applied |
 | 2026-12-05 | `10-newsletter.sql` | new file: "Kabar arkaiv" subscribers and the studio updates for the weekly email (run after 02 and 04) | applied |
 | 2026-12-04 | `02-studios.sql` | `view_count` (profile visits); visits no longer change `updated_at` | applied |

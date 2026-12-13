@@ -1,7 +1,7 @@
 [
-  { "id": "branding", "name": "Branding", "icon": "illustration", "sort": 1 },
-  { "id": "editorial", "name": "Editorial", "icon": "branding", "sort": 2 },
+  { "id": "branding", "name": "Branding", "icon": "editorial", "sort": 1 },
+  { "id": "editorial", "name": "Editorial", "icon": "illustration", "sort": 2 },
   { "id": "motion", "name": "Motion & Animation", "icon": "motion", "sort": 3 },
-  { "id": "illustration", "name": "Illustration", "icon": "editorial", "sort": 4 },
+  { "id": "illustration", "name": "Illustration", "icon": "branding", "sort": 4 },
   { "id": "uiux", "name": "UI/UX", "icon": "uiux", "sort": 5 }
 ]

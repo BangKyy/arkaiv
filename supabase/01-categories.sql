@@ -9,16 +9,20 @@ create table if not exists public.categories (
 );
 
 insert into public.categories (id, name, icon, sort) values
-  ('branding', 'Branding', 'illustration', 1),
-  ('editorial', 'Editorial', 'branding', 2),
+  ('branding', 'Branding', 'editorial', 1),
+  ('editorial', 'Editorial', 'illustration', 2),
   ('motion', 'Motion & Animation', 'motion', 3),
-  ('illustration', 'Illustration', 'editorial', 4),
+  ('illustration', 'Illustration', 'branding', 4),
   ('uiux', 'UI/UX', 'uiux', 5)
 on conflict (id) do nothing;
 
--- Changed later (2026-12-03): the icons of Branding, Editorial and Illustration were
--- swapped round, and Advertising is gone (02-studios.sql moves its studios off it).
-update public.categories set icon = 'illustration' where id = 'branding';
-update public.categories set icon = 'branding' where id = 'editorial';
-update public.categories set icon = 'editorial', sort = 4 where id = 'illustration';
+-- Changed later: Advertising is gone (2026-12-03; 02-studios.sql moves its studios off
+-- it), and the icons of Branding, Editorial and Illustration were swapped round twice
+-- (2026-12-03, 2026-12-13). The icon keys name the files in
+-- src/assets/category-icons, whose names do not match their pictures: 'editorial' is a
+-- tag (Branding), 'illustration' an open book (Editorial), 'branding' a brush
+-- (Illustration).
+update public.categories set icon = 'editorial' where id = 'branding';
+update public.categories set icon = 'illustration' where id = 'editorial';
+update public.categories set icon = 'branding', sort = 4 where id = 'illustration';
 update public.categories set sort = 5 where id = 'uiux';

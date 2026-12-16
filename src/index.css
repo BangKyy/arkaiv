@@ -1771,7 +1771,8 @@ img {
 
   .about__book-media {
     flex: none;
-    height: 287px;
+    /* A 287px image inside the 1px frame (85:6278 / 92:4822). */
+    height: 289px;
   }
 }
 
